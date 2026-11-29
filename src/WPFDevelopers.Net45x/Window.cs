@@ -105,7 +105,7 @@ namespace WPFDevelopers.Net45x
 
         private void Resources_ThemeChanged(ThemeMode currentTheme)
         {
-            var isDark = currentTheme == ThemeMode.Dark;
+            var isDark = currentTheme == WPFDevelopers.ThemeMode.Dark;
             var source = (HwndSource)PresentationSource.FromVisual(this);
             Win32.EnableDarkModeForWindow(source, isDark);
         }
