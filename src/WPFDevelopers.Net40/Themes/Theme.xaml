@@ -427,6 +427,11 @@
 			</Setter.Value>
 		</Setter>
 	</Style>
+	<converts:HalfValueConverter x:Key="WD.DiagonalSwitchButton.HalfValueConverter" />
+	<CubicEase x:Key="WD.DiagonalSwitchButton.Easing" EasingMode="EaseInOut" />
+	<ControlTemplate x:Key="WD.DiagonalSwitchButton.ContentTemplate" TargetType="{x:Type ContentControl}">
+		<ContentPresenter Content="{TemplateBinding Content}" ContentStringFormat="{TemplateBinding ContentStringFormat}" ContentTemplate="{TemplateBinding ContentTemplate}" TextElement.Foreground="{TemplateBinding Foreground}" />
+	</ControlTemplate>
 	<SolidColorBrush x:Key="WD.PlaceholderTextBrush" po:Freeze="True" Color="{StaticResource WD.PlaceholderTextColor}" />
 	<SolidColorBrush x:Key="WD.PrimaryBrush" po:Freeze="True" Color="{StaticResource WD.PrimaryColor}" />
 	<SolidColorBrush x:Key="WD.PrimaryMouseOverBrush" po:Freeze="True" Color="{StaticResource WD.PrimaryMouseOverColor}" />
@@ -5835,6 +5840,9 @@
 						</Grid>
 					</controls:WDBorder>
 					<ControlTemplate.Triggers>
+						<Trigger Property="ShowExpandButton" Value="False">
+							<Setter TargetName="PART_ToggleButton" Property="Visibility" Value="Collapsed" />
+						</Trigger>
 						<Trigger Property="IsExpanded" Value="False">
 							<Setter TargetName="PART_ToggleButton" Property="Content" Value="{Binding ClosedIcon, RelativeSource={RelativeSource TemplatedParent}}" />
 						</Trigger>
@@ -5870,6 +5878,49 @@
 	</Style>
 	<Style BasedOn="{StaticResource WD.DrawerMenuItem}" TargetType="{x:Type controls:DrawerMenuItem}" />
 	<Style BasedOn="{StaticResource WD.DrawerMenu}" TargetType="{x:Type controls:DrawerMenu}" />
+	<Style x:Key="WD.SidePanel" BasedOn="{StaticResource WD.ControlBasicStyle}" TargetType="{x:Type controls:SidePanel}">
+		<Setter Property="Background" Value="{DynamicResource WD.BackgroundBrush}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource WD.BaseBrush}" />
+		<Setter Property="HorizontalAlignment" Value="Left" />
+		<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+		<Setter Property="VerticalContentAlignment" Value="Stretch" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type controls:SidePanel}">
+					<Border x:Name="PART_Container" Width="{TemplateBinding ExpandedWidth}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" ClipToBounds="True">
+						<ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" ContentSource="Content" />
+					</Border>
+					<ControlTemplate.Triggers>
+						<Trigger Property="Dock" Value="Top">
+							<Setter TargetName="PART_Container" Property="Width" Value="Auto" />
+							<Setter TargetName="PART_Container" Property="Height" Value="{Binding ExpandedHeight, RelativeSource={RelativeSource TemplatedParent}}" />
+						</Trigger>
+						<Trigger Property="Dock" Value="Bottom">
+							<Setter TargetName="PART_Container" Property="Width" Value="Auto" />
+							<Setter TargetName="PART_Container" Property="Height" Value="{Binding ExpandedHeight, RelativeSource={RelativeSource TemplatedParent}}" />
+						</Trigger>
+						<Trigger Property="IsExpanded" Value="False">
+							<Setter TargetName="PART_Container" Property="IsEnabled" Value="False" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+		<Style.Triggers>
+			<Trigger Property="Dock" Value="Right">
+				<Setter Property="HorizontalAlignment" Value="Right" />
+			</Trigger>
+			<Trigger Property="Dock" Value="Top">
+				<Setter Property="HorizontalAlignment" Value="Stretch" />
+				<Setter Property="VerticalAlignment" Value="Top" />
+			</Trigger>
+			<Trigger Property="Dock" Value="Bottom">
+				<Setter Property="HorizontalAlignment" Value="Stretch" />
+				<Setter Property="VerticalAlignment" Value="Bottom" />
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+	<Style BasedOn="{StaticResource WD.SidePanel}" TargetType="{x:Type controls:SidePanel}" />
 	<Style x:Key="WD.CropAvatar" BasedOn="{StaticResource WD.ControlBasicStyle}" TargetType="controls:CropAvatar">
 		<Setter Property="Template">
 			<Setter.Value>
@@ -6508,7 +6559,7 @@
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type controls:ToastListBoxItem}">
-					<Grid x:Name="PART_Grid" CacheMode="BitmapCache" RenderTransformOrigin=".5,0">
+					<Grid x:Name="PART_Grid" RenderTransformOrigin=".5,0">
 						<Grid.RenderTransform>
 							<ScaleTransform ScaleY="0" />
 						</Grid.RenderTransform>
@@ -6521,7 +6572,7 @@
 								</Grid.ColumnDefinitions>
 								<DockPanel x:Name="PART_DockPanel" Grid.Column="0">
 									<Path x:Name="PART_Path" Width="20" Height="20" Data="{StaticResource WD.SuccessGeometry}" Fill="{DynamicResource WD.PrimaryBrush}" Stretch="Fill" />
-									<TextBlock Grid.Column="1" Margin="5,0,0,0" VerticalAlignment="Center" FontSize="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}" Text="{TemplateBinding Content}" TextWrapping="Wrap" />
+									<TextBlock Grid.Column="1" Margin="5,0,0,0" VerticalAlignment="Center" FontSize="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}" Text="{TemplateBinding Content}" TextOptions.TextFormattingMode="Display" TextWrapping="Wrap" />
 								</DockPanel>
 								<Button x:Name="PART_CloseButton" Grid.Column="2" Width="25" Height="25" Margin="0,2,4,0" HorizontalAlignment="Right" helpers:ElementHelper.IsRound="True" Style="{StaticResource WD.NormalButton}" ToolTip="{Binding [Close], Source={x:Static resx:LanguageManager.Instance}}">
 									<controls:PathIcon Width="10" Height="10" Foreground="{DynamicResource WD.PrimaryTextBrush}" Kind="WindowClose" />
@@ -7851,6 +7902,103 @@
 						</Trigger>
 						<Trigger Property="IsMouseOver" Value="True">
 							<Setter TargetName="PART_Border" Property="Visibility" Value="Visible" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+	<Style x:Key="WD.DiagonalSwitchButton" BasedOn="{StaticResource WD.ControlBasicStyle}" TargetType="{x:Type controls:SwitchButton}">
+		<Setter Property="Padding" Value="{StaticResource WD.Padding}" />
+		<Setter Property="Background" Value="{DynamicResource WD.BaseBrush}" />
+		<Setter Property="Foreground" Value="{DynamicResource WD.PrimaryBrush}" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type controls:SwitchButton}">
+					<controls:WDBorder x:Name="PART_ClipBorder" Margin="{TemplateBinding Padding}" Background="{TemplateBinding Background}" CornerRadius="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource WD.DiagonalSwitchButton.HalfValueConverter}}">
+						<Grid x:Name="PART_Layout" Clip="{Binding ContentClip, ElementName=PART_ClipBorder}">
+							<Canvas>
+								<Viewbox Width="{Binding ActualWidth, ElementName=PART_Layout}" Height="{Binding ActualHeight, ElementName=PART_Layout}" Stretch="Fill">
+									<Canvas Width="180" Height="100">
+										<Path x:Name="PART_Shape" Fill="{TemplateBinding Foreground}">
+											<Path.Data>
+												<PathGeometry>
+													<PathFigure x:Name="PART_Figure" IsClosed="True" StartPoint="0,0">
+														<LineSegment x:Name="PART_Top" Point="65,0" />
+														<LineSegment x:Name="PART_Bottom" Point="115,100" />
+														<LineSegment x:Name="PART_End" Point="0,100" />
+													</PathFigure>
+												</PathGeometry>
+											</Path.Data>
+										</Path>
+									</Canvas>
+								</Viewbox>
+							</Canvas>
+							<Grid IsHitTestVisible="False">
+								<Grid.Resources>
+									<Style TargetType="{x:Type Path}">
+										<Setter Property="Fill" Value="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" />
+									</Style>
+								</Grid.Resources>
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="*" />
+									<ColumnDefinition Width="*" />
+								</Grid.ColumnDefinitions>
+								<ContentControl x:Name="PART_UncheckedContent" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding UncheckedContent}" Focusable="False" Foreground="White" Template="{StaticResource WD.DiagonalSwitchButton.ContentTemplate}" />
+								<ContentControl x:Name="PART_CheckedContent" Grid.Column="1" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding CheckedContent}" Focusable="False" Foreground="{DynamicResource WD.PrimaryTextBrush}" Template="{StaticResource WD.DiagonalSwitchButton.ContentTemplate}" />
+							</Grid>
+						</Grid>
+						<VisualStateManager.VisualStateGroups>
+							<VisualStateGroup x:Name="CheckStates">
+								<VisualStateGroup.Transitions>
+									<VisualTransition To="Checked">
+										<Storyboard>
+											<PointAnimation EasingFunction="{StaticResource WD.DiagonalSwitchButton.Easing}" Storyboard.TargetName="PART_Figure" Storyboard.TargetProperty="StartPoint" To="65,0" Duration="0:0:0.25" />
+											<PointAnimation EasingFunction="{StaticResource WD.DiagonalSwitchButton.Easing}" Storyboard.TargetName="PART_Top" Storyboard.TargetProperty="Point" To="180,0" Duration="0:0:0.25" />
+											<PointAnimation EasingFunction="{StaticResource WD.DiagonalSwitchButton.Easing}" Storyboard.TargetName="PART_Bottom" Storyboard.TargetProperty="Point" To="180,100" Duration="0:0:0.25" />
+											<PointAnimation EasingFunction="{StaticResource WD.DiagonalSwitchButton.Easing}" Storyboard.TargetName="PART_End" Storyboard.TargetProperty="Point" To="115,100" Duration="0:0:0.25" />
+										</Storyboard>
+									</VisualTransition>
+									<VisualTransition To="Unchecked">
+										<Storyboard>
+											<PointAnimation EasingFunction="{StaticResource WD.DiagonalSwitchButton.Easing}" Storyboard.TargetName="PART_Figure" Storyboard.TargetProperty="StartPoint" To="0,0" Duration="0:0:0.25" />
+											<PointAnimation EasingFunction="{StaticResource WD.DiagonalSwitchButton.Easing}" Storyboard.TargetName="PART_Top" Storyboard.TargetProperty="Point" To="65,0" Duration="0:0:0.25" />
+											<PointAnimation EasingFunction="{StaticResource WD.DiagonalSwitchButton.Easing}" Storyboard.TargetName="PART_Bottom" Storyboard.TargetProperty="Point" To="115,100" Duration="0:0:0.25" />
+											<PointAnimation EasingFunction="{StaticResource WD.DiagonalSwitchButton.Easing}" Storyboard.TargetName="PART_End" Storyboard.TargetProperty="Point" To="0,100" Duration="0:0:0.25" />
+										</Storyboard>
+									</VisualTransition>
+								</VisualStateGroup.Transitions>
+								<VisualState x:Name="Unchecked">
+									<Storyboard>
+										<PointAnimation Storyboard.TargetName="PART_Figure" Storyboard.TargetProperty="StartPoint" To="0,0" Duration="0" />
+										<PointAnimation Storyboard.TargetName="PART_Top" Storyboard.TargetProperty="Point" To="65,0" Duration="0" />
+										<PointAnimation Storyboard.TargetName="PART_Bottom" Storyboard.TargetProperty="Point" To="115,100" Duration="0" />
+										<PointAnimation Storyboard.TargetName="PART_End" Storyboard.TargetProperty="Point" To="0,100" Duration="0" />
+									</Storyboard>
+								</VisualState>
+								<VisualState x:Name="Checked">
+									<Storyboard>
+										<PointAnimation Storyboard.TargetName="PART_Figure" Storyboard.TargetProperty="StartPoint" To="65,0" Duration="0" />
+										<PointAnimation Storyboard.TargetName="PART_Top" Storyboard.TargetProperty="Point" To="180,0" Duration="0" />
+										<PointAnimation Storyboard.TargetName="PART_Bottom" Storyboard.TargetProperty="Point" To="180,100" Duration="0" />
+										<PointAnimation Storyboard.TargetName="PART_End" Storyboard.TargetProperty="Point" To="115,100" Duration="0" />
+									</Storyboard>
+								</VisualState>
+								<VisualState x:Name="Indeterminate">
+									<Storyboard>
+										<PointAnimation Storyboard.TargetName="PART_Figure" Storyboard.TargetProperty="StartPoint" To="0,0" Duration="0" />
+										<PointAnimation Storyboard.TargetName="PART_Top" Storyboard.TargetProperty="Point" To="65,0" Duration="0" />
+										<PointAnimation Storyboard.TargetName="PART_Bottom" Storyboard.TargetProperty="Point" To="115,100" Duration="0" />
+										<PointAnimation Storyboard.TargetName="PART_End" Storyboard.TargetProperty="Point" To="0,100" Duration="0" />
+									</Storyboard>
+								</VisualState>
+							</VisualStateGroup>
+						</VisualStateManager.VisualStateGroups>
+					</controls:WDBorder>
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsChecked" Value="True">
+							<Setter TargetName="PART_UncheckedContent" Property="Foreground" Value="{DynamicResource WD.PrimaryTextBrush}" />
+							<Setter TargetName="PART_CheckedContent" Property="Foreground" Value="White" />
 						</Trigger>
 					</ControlTemplate.Triggers>
 				</ControlTemplate>
