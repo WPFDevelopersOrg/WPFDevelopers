@@ -427,6 +427,11 @@
 			</Setter.Value>
 		</Setter>
 	</Style>
+	<converts:HalfValueConverter x:Key="WD.DiagonalSwitchButton.HalfValueConverter" />
+	<CubicEase x:Key="WD.DiagonalSwitchButton.Easing" EasingMode="EaseInOut" />
+	<ControlTemplate x:Key="WD.DiagonalSwitchButton.ContentTemplate" TargetType="{x:Type ContentControl}">
+		<ContentPresenter Content="{TemplateBinding Content}" ContentStringFormat="{TemplateBinding ContentStringFormat}" ContentTemplate="{TemplateBinding ContentTemplate}" TextElement.Foreground="{TemplateBinding Foreground}" />
+	</ControlTemplate>
 	<SolidColorBrush x:Key="WD.PlaceholderTextBrush" po:Freeze="True" Color="{StaticResource WD.PlaceholderTextColor}" />
 	<SolidColorBrush x:Key="WD.PrimaryBrush" po:Freeze="True" Color="{StaticResource WD.PrimaryColor}" />
 	<SolidColorBrush x:Key="WD.PrimaryMouseOverBrush" po:Freeze="True" Color="{StaticResource WD.PrimaryMouseOverColor}" />
@@ -735,6 +740,33 @@
 			</Trigger>
 		</Style.Triggers>
 	</Style>
+	<Style x:Key="WD.WindowThemeButton" BasedOn="{StaticResource WD.WindowCaptionButtonStyle}" TargetType="{x:Type Button}">
+		<Setter Property="Focusable" Value="True" />
+		<Setter Property="IsTabStop" Value="True" />
+		<Setter Property="ToolTip" Value="{Binding [Theme], Source={x:Static resx:LanguageManager.Instance}}" />
+		<Setter Property="Visibility" Value="Collapsed" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type Button}">
+					<Border x:Name="PART_ButtonBackground" Background="{TemplateBinding Background}">
+						<controls:SmallPanel>
+							<Path x:Name="PART_ThemeIcon" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" Data="{DynamicResource WD.MoonGeometry}" Stretch="Uniform" Stroke="{TemplateBinding Foreground}" StrokeLineJoin="Round" StrokeThickness="1.1" />
+						</controls:SmallPanel>
+					</Border>
+					<ControlTemplate.Triggers>
+						<Trigger Property="Tag" Value="{x:Static resx:ThemeMode.Light}">
+							<Setter TargetName="PART_ThemeIcon" Property="StrokeThickness" Value="0" />
+							<Setter TargetName="PART_ThemeIcon" Property="Fill" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+							<Setter TargetName="PART_ThemeIcon" Property="Data" Value="{DynamicResource WD.SunGeometry}" />
+						</Trigger>
+						<Trigger Property="Tag" Value="{x:Static resx:ThemeMode.System}">
+							<Setter TargetName="PART_ThemeIcon" Property="Data" Value="{DynamicResource WD.SystemThemeGeometry}" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
 	<Style x:Key="WD.WindowThemePopupBorder" TargetType="{x:Type Border}">
 		<Setter Property="Background" Value="{DynamicResource WD.BackgroundBrush}" />
 		<Setter Property="BorderBrush" Value="{DynamicResource WD.BaseBrush}" />
@@ -817,6 +849,120 @@
 		</Style.Triggers>
 	</Style>
 	<Style BasedOn="{StaticResource WD.DefaultButton}" TargetType="{x:Type Button}" />
+	<Style x:Key="WPFDevelopersWindow" BasedOn="{x:Null}" TargetType="{x:Type wd:Window}">
+		<Setter Property="Foreground" Value="{DynamicResource WD.RegularTextBrush}" />
+		<Setter Property="Background" Value="{DynamicResource WD.BackgroundBrush}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource WD.WindowBorderBrush}" />
+		<Setter Property="TitleBackground" Value="{DynamicResource WD.WindowBorderBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="IsTabStop" Value="False" />
+		<Setter Property="SnapsToDevicePixels" Value="True" />
+		<Setter Property="UseLayoutRounding" Value="True" />
+		<Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+		<Setter Property="FontFamily" Value="{DynamicResource WD.FontFamily}" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type wd:Window}">
+					<Border Name="PART_Border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True">
+						<Grid x:Name="LayoutRoot">
+							<Grid.RowDefinitions>
+								<RowDefinition Height="Auto" />
+								<RowDefinition Height="*" />
+							</Grid.RowDefinitions>
+							<Border Grid.Row="0" HorizontalAlignment="Stretch" Background="{TemplateBinding TitleBackground}" />
+							<controls:SmallPanel x:Name="PART_TitleBar" Grid.Row="0">
+								<Grid x:Name="PART_GridChrome" Height="{TemplateBinding TitleHeight}">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="*" />
+										<ColumnDefinition Width="Auto" MinWidth="30" />
+									</Grid.ColumnDefinitions>
+									<Button x:Name="PART_TitleBarIcon" Margin="5,0,0,0" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Visibility="{Binding Icon, RelativeSource={RelativeSource Mode=TemplatedParent}, Converter={StaticResource ObjectNullToVisibilityConverter}}" WindowChrome.IsHitTestVisibleInChrome="True">
+										<Image x:Name="PART_TitleBarIconImage" Width="{x:Static SystemParameters.SmallIconWidth}" Height="{x:Static SystemParameters.SmallIconHeight}" IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality" Source="{TemplateBinding Icon}" />
+									</Button>
+									<ContentControl x:Name="PART_Title" Grid.Column="1" Margin="5,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding Title}" FontSize="{DynamicResource {x:Static SystemFonts.CaptionFontSizeKey}}" Foreground="{DynamicResource WD.WindowTextBrush}" IsTabStop="False" />
+									<ContentPresenter Grid.Column="2" VerticalAlignment="Center" Content="{Binding TitleBarLayout, RelativeSource={RelativeSource TemplatedParent}}" Visibility="{Binding TitleBarLayout, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ObjectNullToVisibilityConverter}}" WindowChrome.IsHitTestVisibleInChrome="True" />
+									<StackPanel Grid.Column="3" HorizontalAlignment="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+										<Button x:Name="PART_TitleBarThemeSwitchButton" Style="{DynamicResource WD.WindowThemeButton}" />
+										<StackPanel x:Name="PART_TitleBarMinAndMax" Orientation="Horizontal">
+											<Button x:Name="PART_TitleBarMinimizeButton" Padding="0" Command="SystemCommands.MinimizeWindowCommand" IsTabStop="False" Style="{DynamicResource WD.WindowCaptionButtonStyle}" ToolTip="{Binding [Minimize], Source={x:Static resx:LanguageManager.Instance}}">
+												<Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+													<Rectangle Width="10" Height="1" Margin="0" VerticalAlignment="Bottom" Fill="{DynamicResource WD.WindowTextBrush}" />
+												</Grid>
+											</Button>
+											<Button x:Name="PART_TitleBarMaximizeButton" Padding="0" Command="SystemCommands.MaximizeWindowCommand" IsTabStop="False" Style="{DynamicResource WD.WindowCaptionButtonStyle}" ToolTip="{Binding [Maximize], Source={x:Static resx:LanguageManager.Instance}}">
+												<Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+													<Path Width="10" Height="10" HorizontalAlignment="Center" VerticalAlignment="Center" Data="{DynamicResource WD.WindowMaximizeGeometry}" Fill="{DynamicResource WD.WindowTextBrush}" Stretch="Uniform" UseLayoutRounding="False" />
+												</Grid>
+											</Button>
+											<Button x:Name="PART_TitleBarRestoreButton" Padding="0" Command="SystemCommands.RestoreWindowCommand" IsTabStop="False" Style="{DynamicResource WD.WindowCaptionButtonStyle}" ToolTip="{Binding [Restore], Source={x:Static resx:LanguageManager.Instance}}" Visibility="Collapsed">
+												<Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+													<Path Width="10" Height="10" HorizontalAlignment="Center" VerticalAlignment="Center" Data="{DynamicResource WD.WindowRestoreGeometry}" Fill="{DynamicResource WD.WindowTextBrush}" Stretch="Uniform" UseLayoutRounding="False" />
+												</Grid>
+											</Button>
+										</StackPanel>
+										<Button x:Name="PART_CloseButton" Command="SystemCommands.CloseWindowCommand" IsTabStop="False" Style="{DynamicResource WD.WindowCaptionCloseButtonStyle}" ToolTip="{Binding [Close], Source={x:Static resx:LanguageManager.Instance}}">
+											<Path Width="10" Height="10" HorizontalAlignment="Center" VerticalAlignment="Center" Data="{DynamicResource WD.WindowCloseGeometry}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stretch="Uniform" />
+										</Button>
+									</StackPanel>
+								</Grid>
+							</controls:SmallPanel>
+							<Popup x:Name="PART_ThemePopup" AllowsTransparency="True" Placement="Bottom" StaysOpen="True" VerticalOffset="4">
+								<Border Style="{DynamicResource WD.WindowThemePopupBorder}">
+									<StackPanel x:Name="PART_ThemeItems" Margin="4">
+										<ToggleButton x:Name="PART_SystemThemeButton" Content="{Binding [FollowSystem], Source={x:Static resx:LanguageManager.Instance}}" Style="{DynamicResource WD.WindowThemePopupItem}" Tag="{x:Static resx:ThemeMode.System}" />
+										<ToggleButton x:Name="PART_LightThemeButton" Content="{Binding [LightMode], Source={x:Static resx:LanguageManager.Instance}}" Style="{DynamicResource WD.WindowThemePopupItem}" Tag="{x:Static resx:ThemeMode.Light}" />
+										<ToggleButton x:Name="PART_DarkThemeButton" Content="{Binding [DarkMode], Source={x:Static resx:LanguageManager.Instance}}" Style="{DynamicResource WD.WindowThemePopupItem}" Tag="{x:Static resx:ThemeMode.Dark}" />
+									</StackPanel>
+								</Border>
+							</Popup>
+							<ContentPresenter x:Name="PART_TitleToolBar" Height="{TemplateBinding TitleHeight}" Content="{Binding TitleBar, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}" Focusable="False" Visibility="Collapsed" WindowChrome.IsHitTestVisibleInChrome="True" />
+							<AdornerDecorator Grid.Row="1" KeyboardNavigation.IsTabStop="False">
+								<ContentPresenter x:Name="MainContentPresenter" ClipToBounds="True" />
+							</AdornerDecorator>
+							<ResizeGrip x:Name="ResizeGrip" Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" IsTabStop="False" Visibility="Collapsed" WindowChrome.ResizeGripDirection="BottomRight" />
+						</Grid>
+					</Border>
+					<ControlTemplate.Triggers>
+						<Trigger Property="ShowTheme" Value="True">
+							<Setter TargetName="PART_TitleBarThemeSwitchButton" Property="Visibility" Value="Visible" />
+						</Trigger>
+						<Trigger Property="TitleBarMode" Value="High">
+							<Setter TargetName="PART_GridChrome" Property="Margin" Value="10,0,0,0" />
+							<Setter TargetName="PART_TitleBarIcon" Property="Margin" Value="0" />
+							<Setter TargetName="PART_TitleBarIconImage" Property="Width" Value="23" />
+							<Setter TargetName="PART_TitleBarIconImage" Property="Height" Value="23" />
+							<Setter TargetName="PART_TitleBarIcon" Property="Padding" Value="0" />
+							<Setter TargetName="PART_Title" Property="Margin" Value="6,0" />
+							<Setter TargetName="PART_Title" Property="FontSize" Value="{DynamicResource WD.TitleFontSize}" />
+						</Trigger>
+						<Trigger Property="WindowState" Value="Maximized">
+							<Setter TargetName="PART_TitleBarRestoreButton" Property="Visibility" Value="Visible" />
+							<Setter TargetName="PART_TitleBarMaximizeButton" Property="Visibility" Value="Collapsed" />
+							<Setter TargetName="PART_Border" Property="BorderThickness" Value="0" />
+							<Setter TargetName="PART_Border" Property="Padding" Value="{x:Static SystemParameters.WindowResizeBorderThickness}" />
+							<Setter TargetName="LayoutRoot" Property="Margin" Value="{x:Static SystemParameters.WindowResizeBorderThickness}" />
+						</Trigger>
+						<Trigger Property="WindowStyle" Value="ToolWindow">
+							<Setter TargetName="PART_TitleBarMinAndMax" Property="Visibility" Value="Collapsed" />
+						</Trigger>
+						<Trigger Property="TitleBarMode" Value="None">
+							<Setter TargetName="PART_TitleBar" Property="Visibility" Value="Collapsed" />
+							<Setter TargetName="PART_TitleToolBar" Property="Visibility" Value="Visible" />
+						</Trigger>
+						<MultiTrigger>
+							<MultiTrigger.Conditions>
+								<Condition Property="ResizeMode" Value="CanResizeWithGrip" />
+								<Condition Property="WindowState" Value="Normal" />
+							</MultiTrigger.Conditions>
+							<Setter TargetName="ResizeGrip" Property="Visibility" Value="Visible" />
+						</MultiTrigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
 	<Style x:Key="WD.DefaultMenu" BasedOn="{StaticResource WD.ControlBasicStyle}" TargetType="{x:Type Menu}">
 		<Setter Property="Foreground" Value="{DynamicResource WD.RegularTextBrush}" />
 		<Setter Property="Background" Value="{DynamicResource WD.BackgroundBrush}" />
@@ -5698,6 +5844,9 @@
 						</Grid>
 					</controls:WDBorder>
 					<ControlTemplate.Triggers>
+						<Trigger Property="ShowExpandButton" Value="False">
+							<Setter TargetName="PART_ToggleButton" Property="Visibility" Value="Collapsed" />
+						</Trigger>
 						<Trigger Property="IsExpanded" Value="False">
 							<Setter TargetName="PART_ToggleButton" Property="Content" Value="{Binding ClosedIcon, RelativeSource={RelativeSource TemplatedParent}}" />
 						</Trigger>
@@ -5733,6 +5882,49 @@
 	</Style>
 	<Style BasedOn="{StaticResource WD.DrawerMenuItem}" TargetType="{x:Type controls:DrawerMenuItem}" />
 	<Style BasedOn="{StaticResource WD.DrawerMenu}" TargetType="{x:Type controls:DrawerMenu}" />
+	<Style x:Key="WD.SidePanel" BasedOn="{StaticResource WD.ControlBasicStyle}" TargetType="{x:Type controls:SidePanel}">
+		<Setter Property="Background" Value="{DynamicResource WD.BackgroundBrush}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource WD.BaseBrush}" />
+		<Setter Property="HorizontalAlignment" Value="Left" />
+		<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+		<Setter Property="VerticalContentAlignment" Value="Stretch" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type controls:SidePanel}">
+					<Border x:Name="PART_Container" Width="{TemplateBinding ExpandedWidth}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" ClipToBounds="True">
+						<ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" ContentSource="Content" />
+					</Border>
+					<ControlTemplate.Triggers>
+						<Trigger Property="Dock" Value="Top">
+							<Setter TargetName="PART_Container" Property="Width" Value="Auto" />
+							<Setter TargetName="PART_Container" Property="Height" Value="{Binding ExpandedHeight, RelativeSource={RelativeSource TemplatedParent}}" />
+						</Trigger>
+						<Trigger Property="Dock" Value="Bottom">
+							<Setter TargetName="PART_Container" Property="Width" Value="Auto" />
+							<Setter TargetName="PART_Container" Property="Height" Value="{Binding ExpandedHeight, RelativeSource={RelativeSource TemplatedParent}}" />
+						</Trigger>
+						<Trigger Property="IsExpanded" Value="False">
+							<Setter TargetName="PART_Container" Property="IsEnabled" Value="False" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+		<Style.Triggers>
+			<Trigger Property="Dock" Value="Right">
+				<Setter Property="HorizontalAlignment" Value="Right" />
+			</Trigger>
+			<Trigger Property="Dock" Value="Top">
+				<Setter Property="HorizontalAlignment" Value="Stretch" />
+				<Setter Property="VerticalAlignment" Value="Top" />
+			</Trigger>
+			<Trigger Property="Dock" Value="Bottom">
+				<Setter Property="HorizontalAlignment" Value="Stretch" />
+				<Setter Property="VerticalAlignment" Value="Bottom" />
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+	<Style BasedOn="{StaticResource WD.SidePanel}" TargetType="{x:Type controls:SidePanel}" />
 	<Style x:Key="WD.CropAvatar" BasedOn="{StaticResource WD.ControlBasicStyle}" TargetType="controls:CropAvatar">
 		<Setter Property="Template">
 			<Setter.Value>
@@ -6371,7 +6563,7 @@
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type controls:ToastListBoxItem}">
-					<Grid x:Name="PART_Grid" CacheMode="BitmapCache" RenderTransformOrigin=".5,0">
+					<Grid x:Name="PART_Grid" RenderTransformOrigin=".5,0">
 						<Grid.RenderTransform>
 							<ScaleTransform ScaleY="0" />
 						</Grid.RenderTransform>
@@ -6384,7 +6576,7 @@
 								</Grid.ColumnDefinitions>
 								<DockPanel x:Name="PART_DockPanel" Grid.Column="0">
 									<Path x:Name="PART_Path" Width="20" Height="20" Data="{StaticResource WD.SuccessGeometry}" Fill="{DynamicResource WD.PrimaryBrush}" Stretch="Fill" />
-									<TextBlock Grid.Column="1" Margin="5,0,0,0" VerticalAlignment="Center" FontSize="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}" Text="{TemplateBinding Content}" TextWrapping="Wrap" />
+									<TextBlock Grid.Column="1" Margin="5,0,0,0" VerticalAlignment="Center" FontSize="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}" Text="{TemplateBinding Content}" TextOptions.TextFormattingMode="Display" TextWrapping="Wrap" />
 								</DockPanel>
 								<Button x:Name="PART_CloseButton" Grid.Column="2" Width="25" Height="25" Margin="0,2,4,0" HorizontalAlignment="Right" helpers:ElementHelper.IsRound="True" Style="{StaticResource WD.NormalButton}" ToolTip="{Binding [Close], Source={x:Static resx:LanguageManager.Instance}}">
 									<controls:PathIcon Width="10" Height="10" Foreground="{DynamicResource WD.PrimaryTextBrush}" Kind="WindowClose" />
@@ -7720,6 +7912,103 @@
 			</Setter.Value>
 		</Setter>
 	</Style>
+	<Style x:Key="WD.DiagonalSwitchButton" BasedOn="{StaticResource WD.ControlBasicStyle}" TargetType="{x:Type controls:SwitchButton}">
+		<Setter Property="Padding" Value="{StaticResource WD.Padding}" />
+		<Setter Property="Background" Value="{DynamicResource WD.BaseBrush}" />
+		<Setter Property="Foreground" Value="{DynamicResource WD.PrimaryBrush}" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type controls:SwitchButton}">
+					<controls:WDBorder x:Name="PART_ClipBorder" Margin="{TemplateBinding Padding}" Background="{TemplateBinding Background}" CornerRadius="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource WD.DiagonalSwitchButton.HalfValueConverter}}">
+						<Grid x:Name="PART_Layout" Clip="{Binding ContentClip, ElementName=PART_ClipBorder}">
+							<Canvas>
+								<Viewbox Width="{Binding ActualWidth, ElementName=PART_Layout}" Height="{Binding ActualHeight, ElementName=PART_Layout}" Stretch="Fill">
+									<Canvas Width="180" Height="100">
+										<Path x:Name="PART_Shape" Fill="{TemplateBinding Foreground}">
+											<Path.Data>
+												<PathGeometry>
+													<PathFigure x:Name="PART_Figure" IsClosed="True" StartPoint="0,0">
+														<LineSegment x:Name="PART_Top" Point="65,0" />
+														<LineSegment x:Name="PART_Bottom" Point="115,100" />
+														<LineSegment x:Name="PART_End" Point="0,100" />
+													</PathFigure>
+												</PathGeometry>
+											</Path.Data>
+										</Path>
+									</Canvas>
+								</Viewbox>
+							</Canvas>
+							<Grid IsHitTestVisible="False">
+								<Grid.Resources>
+									<Style TargetType="{x:Type Path}">
+										<Setter Property="Fill" Value="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" />
+									</Style>
+								</Grid.Resources>
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="*" />
+									<ColumnDefinition Width="*" />
+								</Grid.ColumnDefinitions>
+								<ContentControl x:Name="PART_UncheckedContent" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding UncheckedContent}" Focusable="False" Foreground="White" Template="{StaticResource WD.DiagonalSwitchButton.ContentTemplate}" />
+								<ContentControl x:Name="PART_CheckedContent" Grid.Column="1" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding CheckedContent}" Focusable="False" Foreground="{DynamicResource WD.PrimaryTextBrush}" Template="{StaticResource WD.DiagonalSwitchButton.ContentTemplate}" />
+							</Grid>
+						</Grid>
+						<VisualStateManager.VisualStateGroups>
+							<VisualStateGroup x:Name="CheckStates">
+								<VisualStateGroup.Transitions>
+									<VisualTransition To="Checked">
+										<Storyboard>
+											<PointAnimation EasingFunction="{StaticResource WD.DiagonalSwitchButton.Easing}" Storyboard.TargetName="PART_Figure" Storyboard.TargetProperty="StartPoint" To="65,0" Duration="0:0:0.25" />
+											<PointAnimation EasingFunction="{StaticResource WD.DiagonalSwitchButton.Easing}" Storyboard.TargetName="PART_Top" Storyboard.TargetProperty="Point" To="180,0" Duration="0:0:0.25" />
+											<PointAnimation EasingFunction="{StaticResource WD.DiagonalSwitchButton.Easing}" Storyboard.TargetName="PART_Bottom" Storyboard.TargetProperty="Point" To="180,100" Duration="0:0:0.25" />
+											<PointAnimation EasingFunction="{StaticResource WD.DiagonalSwitchButton.Easing}" Storyboard.TargetName="PART_End" Storyboard.TargetProperty="Point" To="115,100" Duration="0:0:0.25" />
+										</Storyboard>
+									</VisualTransition>
+									<VisualTransition To="Unchecked">
+										<Storyboard>
+											<PointAnimation EasingFunction="{StaticResource WD.DiagonalSwitchButton.Easing}" Storyboard.TargetName="PART_Figure" Storyboard.TargetProperty="StartPoint" To="0,0" Duration="0:0:0.25" />
+											<PointAnimation EasingFunction="{StaticResource WD.DiagonalSwitchButton.Easing}" Storyboard.TargetName="PART_Top" Storyboard.TargetProperty="Point" To="65,0" Duration="0:0:0.25" />
+											<PointAnimation EasingFunction="{StaticResource WD.DiagonalSwitchButton.Easing}" Storyboard.TargetName="PART_Bottom" Storyboard.TargetProperty="Point" To="115,100" Duration="0:0:0.25" />
+											<PointAnimation EasingFunction="{StaticResource WD.DiagonalSwitchButton.Easing}" Storyboard.TargetName="PART_End" Storyboard.TargetProperty="Point" To="0,100" Duration="0:0:0.25" />
+										</Storyboard>
+									</VisualTransition>
+								</VisualStateGroup.Transitions>
+								<VisualState x:Name="Unchecked">
+									<Storyboard>
+										<PointAnimation Storyboard.TargetName="PART_Figure" Storyboard.TargetProperty="StartPoint" To="0,0" Duration="0" />
+										<PointAnimation Storyboard.TargetName="PART_Top" Storyboard.TargetProperty="Point" To="65,0" Duration="0" />
+										<PointAnimation Storyboard.TargetName="PART_Bottom" Storyboard.TargetProperty="Point" To="115,100" Duration="0" />
+										<PointAnimation Storyboard.TargetName="PART_End" Storyboard.TargetProperty="Point" To="0,100" Duration="0" />
+									</Storyboard>
+								</VisualState>
+								<VisualState x:Name="Checked">
+									<Storyboard>
+										<PointAnimation Storyboard.TargetName="PART_Figure" Storyboard.TargetProperty="StartPoint" To="65,0" Duration="0" />
+										<PointAnimation Storyboard.TargetName="PART_Top" Storyboard.TargetProperty="Point" To="180,0" Duration="0" />
+										<PointAnimation Storyboard.TargetName="PART_Bottom" Storyboard.TargetProperty="Point" To="180,100" Duration="0" />
+										<PointAnimation Storyboard.TargetName="PART_End" Storyboard.TargetProperty="Point" To="115,100" Duration="0" />
+									</Storyboard>
+								</VisualState>
+								<VisualState x:Name="Indeterminate">
+									<Storyboard>
+										<PointAnimation Storyboard.TargetName="PART_Figure" Storyboard.TargetProperty="StartPoint" To="0,0" Duration="0" />
+										<PointAnimation Storyboard.TargetName="PART_Top" Storyboard.TargetProperty="Point" To="65,0" Duration="0" />
+										<PointAnimation Storyboard.TargetName="PART_Bottom" Storyboard.TargetProperty="Point" To="115,100" Duration="0" />
+										<PointAnimation Storyboard.TargetName="PART_End" Storyboard.TargetProperty="Point" To="0,100" Duration="0" />
+									</Storyboard>
+								</VisualState>
+							</VisualStateGroup>
+						</VisualStateManager.VisualStateGroups>
+					</controls:WDBorder>
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsChecked" Value="True">
+							<Setter TargetName="PART_UncheckedContent" Property="Foreground" Value="{DynamicResource WD.PrimaryTextBrush}" />
+							<Setter TargetName="PART_CheckedContent" Property="Foreground" Value="White" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
 	<Style BasedOn="{StaticResource WD.SwitchButton}" TargetType="{x:Type controls:SwitchButton}" />
 	<Style x:Key="WD.NavScrollPanelItem" BasedOn="{StaticResource WD.ControlBasicStyle}" TargetType="{x:Type controls:NavScrollPanelItem}">
 		<Setter Property="BorderThickness" Value="1" />
@@ -7950,147 +8239,6 @@
 		</Setter>
 	</Style>
 	<Style BasedOn="{StaticResource WD.Filter}" TargetType="{x:Type controls:Filter}" />
-	<Style x:Key="WD.WindowThemeButton" BasedOn="{StaticResource WD.WindowCaptionButtonStyle}" TargetType="{x:Type Button}">
-		<Setter Property="Focusable" Value="True" />
-		<Setter Property="IsTabStop" Value="True" />
-		<Setter Property="ToolTip" Value="{Binding [Theme], Source={x:Static resx:LanguageManager.Instance}}" />
-		<Setter Property="Visibility" Value="Collapsed" />
-		<Setter Property="Template">
-			<Setter.Value>
-				<ControlTemplate TargetType="{x:Type Button}">
-					<Border x:Name="PART_ButtonBackground" Background="{TemplateBinding Background}">
-						<controls:SmallPanel>
-							<Path x:Name="PART_ThemeIcon" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" Data="{DynamicResource WD.MoonGeometry}" Stretch="Uniform" Stroke="{TemplateBinding Foreground}" StrokeLineJoin="Round" StrokeThickness="1.1" />
-							<Popup x:Name="PART_ThemePopup" AllowsTransparency="True" Placement="Bottom" PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" StaysOpen="False" VerticalOffset="4">
-								<Border Style="{DynamicResource WD.WindowThemePopupBorder}">
-									<StackPanel x:Name="PART_ThemeItems" Margin="4">
-										<ToggleButton Content="{Binding [FollowSystem], Source={x:Static resx:LanguageManager.Instance}}" Style="{DynamicResource WD.WindowThemePopupItem}" Tag="{x:Static resx:ThemeMode.System}" />
-										<ToggleButton Content="{Binding [LightMode], Source={x:Static resx:LanguageManager.Instance}}" Style="{DynamicResource WD.WindowThemePopupItem}" Tag="{x:Static resx:ThemeMode.Light}" />
-										<ToggleButton Content="{Binding [DarkMode], Source={x:Static resx:LanguageManager.Instance}}" Style="{DynamicResource WD.WindowThemePopupItem}" Tag="{x:Static resx:ThemeMode.Dark}" />
-									</StackPanel>
-								</Border>
-							</Popup>
-						</controls:SmallPanel>
-					</Border>
-					<ControlTemplate.Triggers>
-						<Trigger Property="Tag" Value="{x:Static resx:ThemeMode.Light}">
-							<Setter TargetName="PART_ThemeIcon" Property="StrokeThickness" Value="0" />
-							<Setter TargetName="PART_ThemeIcon" Property="Fill" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
-							<Setter TargetName="PART_ThemeIcon" Property="Data" Value="{DynamicResource WD.SunGeometry}" />
-						</Trigger>
-						<Trigger Property="Tag" Value="{x:Static resx:ThemeMode.System}">
-							<Setter TargetName="PART_ThemeIcon" Property="Data" Value="{DynamicResource WD.SystemThemeGeometry}" />
-						</Trigger>
-					</ControlTemplate.Triggers>
-				</ControlTemplate>
-			</Setter.Value>
-		</Setter>
-	</Style>
-	<Style x:Key="WPFDevelopersWindow" BasedOn="{x:Null}" TargetType="{x:Type wd:Window}">
-		<Setter Property="Foreground" Value="{DynamicResource WD.RegularTextBrush}" />
-		<Setter Property="Background" Value="{DynamicResource WD.BackgroundBrush}" />
-		<Setter Property="BorderBrush" Value="{DynamicResource WD.WindowBorderBrush}" />
-		<Setter Property="TitleBackground" Value="{DynamicResource WD.WindowBorderBrush}" />
-		<Setter Property="BorderThickness" Value="1" />
-		<Setter Property="IsTabStop" Value="False" />
-		<Setter Property="SnapsToDevicePixels" Value="True" />
-		<Setter Property="UseLayoutRounding" Value="True" />
-		<Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
-		<Setter Property="FontFamily" Value="{DynamicResource WD.FontFamily}" />
-		<Setter Property="Template">
-			<Setter.Value>
-				<ControlTemplate TargetType="{x:Type wd:Window}">
-					<Border Name="PART_Border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True">
-						<Grid x:Name="LayoutRoot">
-							<Grid.RowDefinitions>
-								<RowDefinition Height="Auto" />
-								<RowDefinition Height="*" />
-							</Grid.RowDefinitions>
-							<Border Grid.Row="0" HorizontalAlignment="Stretch" Background="{TemplateBinding TitleBackground}" />
-							<controls:SmallPanel x:Name="PART_TitleBar" Grid.Row="0">
-								<Grid x:Name="PART_GridChrome" Height="{TemplateBinding TitleHeight}">
-									<Grid.ColumnDefinitions>
-										<ColumnDefinition Width="Auto" />
-										<ColumnDefinition Width="Auto" />
-										<ColumnDefinition Width="*" />
-										<ColumnDefinition Width="Auto" MinWidth="30" />
-									</Grid.ColumnDefinitions>
-									<Button x:Name="PART_TitleBarIcon" Margin="5,0,0,0" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Visibility="{Binding Icon, RelativeSource={RelativeSource Mode=TemplatedParent}, Converter={StaticResource ObjectNullToVisibilityConverter}}" WindowChrome.IsHitTestVisibleInChrome="True">
-										<Image x:Name="PART_TitleBarIconImage" Width="{x:Static SystemParameters.SmallIconWidth}" Height="{x:Static SystemParameters.SmallIconHeight}" IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality" Source="{TemplateBinding Icon}" />
-									</Button>
-									<ContentControl x:Name="PART_Title" Grid.Column="1" Margin="5,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding Title}" FontSize="{DynamicResource {x:Static SystemFonts.CaptionFontSizeKey}}" Foreground="{DynamicResource WD.WindowTextBrush}" IsTabStop="False" />
-									<ContentPresenter Grid.Column="2" VerticalAlignment="Center" Content="{Binding TitleBarLayout, RelativeSource={RelativeSource TemplatedParent}}" Visibility="{Binding TitleBarLayout, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ObjectNullToVisibilityConverter}}" WindowChrome.IsHitTestVisibleInChrome="True" />
-									<StackPanel Grid.Column="3" HorizontalAlignment="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
-										<Button x:Name="PART_TitleBarThemeSwitchButton" Style="{DynamicResource WD.WindowThemeButton}" />
-										<StackPanel x:Name="PART_TitleBarMinAndMax" Orientation="Horizontal">
-											<Button x:Name="PART_TitleBarMinimizeButton" Padding="0" Command="SystemCommands.MinimizeWindowCommand" IsTabStop="False" Style="{DynamicResource WD.WindowCaptionButtonStyle}" ToolTip="{Binding [Minimize], Source={x:Static resx:LanguageManager.Instance}}">
-												<Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-													<Rectangle Width="10" Height="1" Margin="0" VerticalAlignment="Bottom" Fill="{DynamicResource WD.WindowTextBrush}" />
-												</Grid>
-											</Button>
-											<Button x:Name="PART_TitleBarMaximizeButton" Padding="0" Command="SystemCommands.MaximizeWindowCommand" IsTabStop="False" Style="{DynamicResource WD.WindowCaptionButtonStyle}" ToolTip="{Binding [Maximize], Source={x:Static resx:LanguageManager.Instance}}">
-												<Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-													<Path Width="10" Height="10" HorizontalAlignment="Center" VerticalAlignment="Center" Data="{DynamicResource WD.WindowMaximizeGeometry}" Fill="{DynamicResource WD.WindowTextBrush}" Stretch="Uniform" UseLayoutRounding="False" />
-												</Grid>
-											</Button>
-											<Button x:Name="PART_TitleBarRestoreButton" Padding="0" Command="SystemCommands.RestoreWindowCommand" IsTabStop="False" Style="{DynamicResource WD.WindowCaptionButtonStyle}" ToolTip="{Binding [Restore], Source={x:Static resx:LanguageManager.Instance}}" Visibility="Collapsed">
-												<Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-													<Path Width="10" Height="10" HorizontalAlignment="Center" VerticalAlignment="Center" Data="{DynamicResource WD.WindowRestoreGeometry}" Fill="{DynamicResource WD.WindowTextBrush}" Stretch="Uniform" UseLayoutRounding="False" />
-												</Grid>
-											</Button>
-										</StackPanel>
-										<Button x:Name="PART_CloseButton" Command="SystemCommands.CloseWindowCommand" IsTabStop="False" Style="{DynamicResource WD.WindowCaptionCloseButtonStyle}" ToolTip="{Binding [Close], Source={x:Static resx:LanguageManager.Instance}}">
-											<Path Width="10" Height="10" HorizontalAlignment="Center" VerticalAlignment="Center" Data="{DynamicResource WD.WindowCloseGeometry}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stretch="Uniform" />
-										</Button>
-									</StackPanel>
-								</Grid>
-							</controls:SmallPanel>
-							<ContentPresenter x:Name="PART_TitleToolBar" Height="{TemplateBinding TitleHeight}" Content="{Binding TitleBar, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}" Focusable="False" Visibility="Collapsed" WindowChrome.IsHitTestVisibleInChrome="True" />
-							<AdornerDecorator Grid.Row="1" KeyboardNavigation.IsTabStop="False">
-								<ContentPresenter x:Name="MainContentPresenter" ClipToBounds="True" />
-							</AdornerDecorator>
-							<ResizeGrip x:Name="ResizeGrip" Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" IsTabStop="False" Visibility="Collapsed" WindowChrome.ResizeGripDirection="BottomRight" />
-						</Grid>
-					</Border>
-					<ControlTemplate.Triggers>
-						<Trigger Property="ShowTheme" Value="True">
-							<Setter TargetName="PART_TitleBarThemeSwitchButton" Property="Visibility" Value="Visible" />
-						</Trigger>
-						<Trigger Property="TitleBarMode" Value="High">
-							<Setter TargetName="PART_GridChrome" Property="Margin" Value="10,0,0,0" />
-							<Setter TargetName="PART_TitleBarIcon" Property="Margin" Value="0" />
-							<Setter TargetName="PART_TitleBarIconImage" Property="Width" Value="23" />
-							<Setter TargetName="PART_TitleBarIconImage" Property="Height" Value="23" />
-							<Setter TargetName="PART_TitleBarIcon" Property="Padding" Value="0" />
-							<Setter TargetName="PART_Title" Property="Margin" Value="6,0" />
-							<Setter TargetName="PART_Title" Property="FontSize" Value="{DynamicResource WD.TitleFontSize}" />
-						</Trigger>
-						<Trigger Property="WindowState" Value="Maximized">
-							<Setter TargetName="PART_TitleBarRestoreButton" Property="Visibility" Value="Visible" />
-							<Setter TargetName="PART_TitleBarMaximizeButton" Property="Visibility" Value="Collapsed" />
-							<Setter TargetName="PART_Border" Property="BorderThickness" Value="0" />
-							<Setter TargetName="PART_Border" Property="Padding" Value="{x:Static SystemParameters.WindowResizeBorderThickness}" />
-							<Setter TargetName="LayoutRoot" Property="Margin" Value="{x:Static SystemParameters.WindowResizeBorderThickness}" />
-						</Trigger>
-						<Trigger Property="WindowStyle" Value="ToolWindow">
-							<Setter TargetName="PART_TitleBarMinAndMax" Property="Visibility" Value="Collapsed" />
-						</Trigger>
-						<Trigger Property="TitleBarMode" Value="None">
-							<Setter TargetName="PART_TitleBar" Property="Visibility" Value="Collapsed" />
-							<Setter TargetName="PART_TitleToolBar" Property="Visibility" Value="Visible" />
-						</Trigger>
-						<MultiTrigger>
-							<MultiTrigger.Conditions>
-								<Condition Property="ResizeMode" Value="CanResizeWithGrip" />
-								<Condition Property="WindowState" Value="Normal" />
-							</MultiTrigger.Conditions>
-							<Setter TargetName="ResizeGrip" Property="Visibility" Value="Visible" />
-						</MultiTrigger>
-					</ControlTemplate.Triggers>
-				</ControlTemplate>
-			</Setter.Value>
-		</Setter>
-	</Style>
 	<Style x:Key="WD.DatePickerCalendarStyle" BasedOn="{StaticResource {x:Type Calendar}}" TargetType="{x:Type Calendar}" />
 	<ControlTemplate x:Key="WD.LitePagerControlTemplate" TargetType="{x:Type controls:Pagination}">
 		<Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">

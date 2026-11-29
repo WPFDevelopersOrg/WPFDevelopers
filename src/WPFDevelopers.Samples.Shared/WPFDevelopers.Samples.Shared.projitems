@@ -12,7 +12,22 @@
     <ApplicationManifest>$(MSBuildThisFileDirectory)app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)ExampleViews\SidePanelExample.xaml.cs">
+      <DependentUpon>SidePanelExample.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="$(MSBuildThisFileDirectory)ExampleViews\SwitchButtonExample.xaml.cs">
+      <DependentUpon>SwitchButtonExample.xaml</DependentUpon>
+    </Compile>
     <Compile Include="$(MSBuildThisFileDirectory)SampleLanguageManager.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ViewModels\SidePanelExampleViewModel.cs" />
+    <Page Include="$(MSBuildThisFileDirectory)ExampleViews\SidePanelExample.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)ExampleViews\SwitchButtonExample.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Reference Include="System.Runtime.Serialization" Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'" />
     <Compile Include="$(MSBuildThisFileDirectory)ExampleViews\HomeExample.xaml.cs">
       <DependentUpon>HomeExample.xaml</DependentUpon>

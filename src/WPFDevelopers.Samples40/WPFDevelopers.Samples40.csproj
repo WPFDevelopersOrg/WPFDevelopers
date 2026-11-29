@@ -11,7 +11,7 @@
 		</BootstrapperPackage>
 	</ItemGroup>
 	<ItemGroup>
-	  <PackageReference Include="WPFDevelopers" Version="0.4.0" />
+	  <PackageReference Include="WPFDevelopers" Version="0.5.0-preview" />
 	</ItemGroup>
 	
 	<ItemGroup>
