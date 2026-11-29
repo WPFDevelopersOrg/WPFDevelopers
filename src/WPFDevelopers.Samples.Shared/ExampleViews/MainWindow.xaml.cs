@@ -78,7 +78,7 @@ namespace WPFDevelopers.Samples
 
         public void ToggleTheme(FrameworkElement source)
         {
-            var targetTheme = ThemeManager.Instance.Resources.IsDarkTheme ? ThemeMode.Light : ThemeMode.Dark;
+            var targetTheme = ThemeManager.Instance.Resources.IsDarkTheme ? WPFDevelopers.ThemeMode.Light : WPFDevelopers.ThemeMode.Dark;
             ThemeManager.Instance.SwitchTheme(source, targetTheme);
             SetThemeSource();
         }
@@ -191,7 +191,7 @@ namespace WPFDevelopers.Samples
                     break;
                 case "Theme":
                     var isDark = ThemeSvg.Source.Contains("Moon");
-                    var theme = isDark ? ThemeMode.Dark : ThemeMode.Light;
+                    var theme = isDark ? WPFDevelopers.ThemeMode.Dark : WPFDevelopers.ThemeMode.Light;
                     if (App.Theme == theme) return;
                     App.Theme = theme;
                     ThemeManager.Instance.SetTheme(theme);
@@ -211,7 +211,7 @@ namespace WPFDevelopers.Samples
         void SetThemeSource()
         {
             App.Theme = ThemeManager.Instance.Resources.ActualTheme;
-            if (App.Theme == ThemeMode.Dark)
+            if (App.Theme == WPFDevelopers.ThemeMode.Dark)
                 ThemeSvg.Source = "pack://application:,,,/WPFDevelopers.Samples;component/Resources/Svg/Sun.svg";
             else
                 ThemeSvg.Source = "pack://application:,,,/WPFDevelopers.Samples;component/Resources/Svg/Moon.svg";
