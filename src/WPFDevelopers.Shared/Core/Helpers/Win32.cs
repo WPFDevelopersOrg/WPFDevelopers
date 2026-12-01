@@ -197,7 +197,7 @@ namespace WPFDevelopers.Helpers
         [DllImport(DwmApi)]
         public static extern int DwmSetIconicLivePreviewBitmap(IntPtr hwnd, IntPtr hBitmap, IntPtr pptClient, DWM_SIT dwSITFlags);
 
-        [DllImport(User32)]
+        [DllImport(User32, SetLastError = true)]
         public static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
 
         [DllImport(User32)]

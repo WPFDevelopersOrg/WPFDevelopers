@@ -2,6 +2,8 @@
 using System.Collections.Concurrent;
 using System.Linq;
 using System.Windows;
+using System.Windows.Documents;
+using System.Windows.Media;
 using WPFDevelopers.Helpers;
 
 namespace WPFDevelopers.Controls
@@ -91,6 +93,16 @@ namespace WPFDevelopers.Controls
             if (normalWindowCount <= 1)
             {
                 CleanupAll();
+            }
+        }
+
+        internal static void BringToFront(Window owner)
+        {
+            if (_windowAdorners.TryGetValue(owner, out var adorner) &&
+                VisualTreeHelper.GetParent(adorner) is AdornerLayer layer)
+            {
+                layer.Remove(adorner);
+                layer.Add(adorner);
             }
         }
 

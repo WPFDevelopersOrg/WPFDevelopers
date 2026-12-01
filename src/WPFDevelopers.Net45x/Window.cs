@@ -1,4 +1,6 @@
 using System;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
@@ -29,6 +31,10 @@ namespace WPFDevelopers.Net45x
         private const string TitleBarThemeSwitchButton = "PART_TitleBarThemeSwitchButton";
         private const string ThemePopup = "PART_ThemePopup";
         private const string ThemeItems = "PART_ThemeItems";
+        private const int WmSettingChange = 0x001A;
+        private const int WmWindowPosChanged = 0x0047;
+        private const int WmDpiChanged = 0x02E0;
+        private const uint MonitorDefaultToNearest = 2;
         private Button _titleBarThemeSwitchButton;
         private WindowStyle _windowStyle;
         private Button _titleBarIcon;
@@ -41,6 +47,35 @@ namespace WPFDevelopers.Net45x
         private StackPanel _themeItems;
         private DispatcherTimer _themeCloseTimer;
         private Resources _themeResources;
+        private DispatcherOperation _maximizedPaddingUpdate;
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MonitorInfo
+        {
+            public int Size;
+            public Win32.RECT Monitor;
+            public Win32.RECT Work;
+            public int Flags;
+        }
+
+        [DllImport(Win32.User32, SetLastError = true)]
+        private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
+
+        [DllImport(Win32.User32, CharSet = CharSet.Auto, SetLastError = true)]
+        private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
+
+        private static readonly DependencyPropertyKey MaximizedContentPaddingPropertyKey =
+            DependencyProperty.RegisterReadOnly("MaximizedContentPadding", typeof(Thickness), typeof(Window),
+                new PropertyMetadata(new Thickness(
+                    SystemParameters.WindowResizeBorderThickness.Left * 2,
+                    SystemParameters.WindowResizeBorderThickness.Top * 2,
+                    SystemParameters.WindowResizeBorderThickness.Right * 2,
+                    SystemParameters.WindowResizeBorderThickness.Bottom * 2)));
+
+        public static readonly DependencyProperty MaximizedContentPaddingProperty =
+            MaximizedContentPaddingPropertyKey.DependencyProperty;
+
+        public Thickness MaximizedContentPadding => (Thickness)GetValue(MaximizedContentPaddingProperty);
 
         public static readonly DependencyProperty TitleHeightProperty =
             DependencyProperty.Register("TitleHeight", typeof(double), typeof(Window), new PropertyMetadata(50d, OnTitleHeightChanged));
@@ -84,6 +119,9 @@ namespace WPFDevelopers.Net45x
             };
             System.Windows.Shell.WindowChrome.SetWindowChrome(this, _windowChrome);
             StateChanged += OnWindow_StateChanged;
+            Loaded += (sender, e) => ScheduleMaximizedPaddingUpdate();
+            LocationChanged += (sender, e) => ScheduleMaximizedPaddingUpdate();
+            SizeChanged += (sender, e) => ScheduleMaximizedPaddingUpdate();
         }
 
         private void OnWindow_StateChanged(object sender, EventArgs e)
@@ -96,11 +134,46 @@ namespace WPFDevelopers.Net45x
                     GlassFrameThickness = new Thickness(0),
                     NonClientFrameEdges = NonClientFrameEdges.Right
                 });
+                ScheduleMaximizedPaddingUpdate();
             }
             else
             {
                 WindowChrome.SetWindowChrome(this, _windowChrome);
             }
+        }
+
+        private void ScheduleMaximizedPaddingUpdate()
+        {
+            if (WindowState != WindowState.Maximized || hWnd == IntPtr.Zero ||
+                (_maximizedPaddingUpdate != null && _maximizedPaddingUpdate.Status == DispatcherOperationStatus.Pending))
+                return;
+
+            _maximizedPaddingUpdate = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(UpdateMaximizedPadding));
+        }
+
+        private void UpdateMaximizedPadding()
+        {
+            if (WindowState != WindowState.Maximized || hWnd == IntPtr.Zero)
+                return;
+
+            var source = HwndSource.FromHwnd(hWnd);
+            if (source == null || source.CompositionTarget == null)
+                return;
+
+            var monitor = MonitorFromWindow(hWnd, MonitorDefaultToNearest);
+            if (monitor == IntPtr.Zero)
+                throw new Win32Exception(Marshal.GetLastWin32Error());
+
+            var info = new MonitorInfo { Size = Marshal.SizeOf(typeof(MonitorInfo)) };
+            if (!GetMonitorInfo(monitor, ref info) || !Win32.GetWindowRect(hWnd, out var bounds))
+                throw new Win32Exception(Marshal.GetLastWin32Error());
+
+            var transform = source.CompositionTarget.TransformFromDevice;
+            SetValue(MaximizedContentPaddingPropertyKey, new Thickness(
+                Math.Max(0, info.Work.Left - bounds.Left) * transform.M11,
+                Math.Max(0, info.Work.Top - bounds.Top) * transform.M22,
+                Math.Max(0, bounds.Right - info.Work.Right) * transform.M11,
+                Math.Max(0, bounds.Bottom - info.Work.Bottom) * transform.M22));
         }
 
         private void Resources_ThemeChanged(ThemeMode currentTheme)
@@ -158,6 +231,7 @@ namespace WPFDevelopers.Net45x
             _titleBarMaximizeButton = GetTemplateChild(TitleBarMaximizeButton) as Button;
             _titleBarRestoreButton = GetTemplateChild(TitleBarRestoreButton) as Button;
             SetTitleHeight();
+            ScheduleMaximizedPaddingUpdate();
         }
 
         private void DetachThemeSwitchButtons()
@@ -340,6 +414,7 @@ namespace WPFDevelopers.Net45x
             hWnd = new WindowInteropHelper(this).Handle;
             var source = HwndSource.FromHwnd(hWnd);
             source.AddHook(WindowProc);
+            ScheduleMaximizedPaddingUpdate();
             var resources = ThemeManager.Instance.Resources;
             if (resources != null)
                 Win32.EnableDarkModeForWindow(source, resources.IsDarkTheme);
@@ -354,6 +429,7 @@ namespace WPFDevelopers.Net45x
 
         protected override void OnClosed(EventArgs e)
         {
+            hWnd = IntPtr.Zero;
             DetachThemeSwitchButtons();
             WPFDevelopers.Resources.ThemeChanged -= Resources_ThemeChanged;
             base.OnClosed(e);
@@ -395,6 +471,11 @@ namespace WPFDevelopers.Net45x
         {
             switch (msg)
             {
+                case WmSettingChange:
+                case WmWindowPosChanged:
+                case WmDpiChanged:
+                    ScheduleMaximizedPaddingUpdate();
+                    break;
                 case WindowsMessageCodes.WM_SYSCOMMAND:
                     if (wParam.ToInt32() == WindowsMessageCodes.SC_MINIMIZE)
                     {

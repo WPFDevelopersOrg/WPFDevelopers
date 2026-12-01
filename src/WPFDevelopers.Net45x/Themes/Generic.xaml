@@ -191,8 +191,7 @@
                             <Setter TargetName="PART_TitleBarRestoreButton" Property="Visibility" Value="Visible" />
                             <Setter TargetName="PART_TitleBarMaximizeButton" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="PART_Border" Property="BorderThickness" Value="0" />
-                            <Setter TargetName="PART_Border" Property="Padding" Value="{x:Static SystemParameters.WindowResizeBorderThickness}" />
-                            <Setter TargetName="LayoutRoot" Property="Margin" Value="{x:Static SystemParameters.WindowResizeBorderThickness}" />
+                            <Setter TargetName="PART_Border" Property="Padding" Value="{Binding MaximizedContentPadding, RelativeSource={RelativeSource TemplatedParent}}" />
                         </Trigger>
                         <Trigger Property="WindowStyle" Value="ToolWindow">
                             <Setter TargetName="PART_TitleBarMinAndMax" Property="Visibility" Value="Collapsed" />
