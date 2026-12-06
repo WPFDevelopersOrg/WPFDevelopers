@@ -12,6 +12,11 @@ using System.Windows.Media;
 using System.Windows.Navigation;
 using System.Windows.Threading;
 using WPFDevelopers.Helpers;
+#if NET40
+using SystemCommands = Microsoft.Windows.Shell.SystemCommands;
+#else
+using SystemCommands = System.Windows.SystemCommands;
+#endif
 
 namespace WPFDevelopers.Controls
 {
@@ -292,6 +297,7 @@ namespace WPFDevelopers.Controls
                 _owner.AddHandler(Keyboard.KeyDownEvent, new KeyEventHandler(OnOwnerKeyDown), true);
                 Loaded += OnDialogLoaded;
                 _layer.Add(_adorner);
+                Toast.BringToFront(owner);
                 SetCurrentValue(IsOpenProperty, true);
                 CommandManager.InvalidateRequerySuggested();
                 return task;
@@ -333,18 +339,16 @@ namespace WPFDevelopers.Controls
             return valid && !args.Cancel;
         }
 
-        private static AdornerDecorator FindDecorator(DependencyObject element)
+        private static AdornerDecorator FindDecorator(Window owner)
         {
-            var decorator = element as AdornerDecorator;
-            if (decorator != null)
-                return decorator;
-            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(element); i++)
+            var element = owner.Content as Visual;
+            while (element != null)
             {
-                decorator = FindDecorator(VisualTreeHelper.GetChild(element, i));
-                if (decorator != null)
+                if (element is AdornerDecorator decorator)
                     return decorator;
+                element = VisualTreeHelper.GetParent(element) as Visual;
             }
-            return null;
+            return ControlsHelper.FindVisualChild<AdornerDecorator>(owner);
         }
 
         private void OnDialogLoaded(object sender, RoutedEventArgs e)
@@ -415,6 +419,11 @@ namespace WPFDevelopers.Controls
 
         private void OnOwnerPreviewExecuted(object sender, ExecutedRoutedEventArgs e)
         {
+            if (e.Command == SystemCommands.CloseWindowCommand ||
+                e.Command == SystemCommands.MinimizeWindowCommand ||
+                e.Command == SystemCommands.MaximizeWindowCommand ||
+                e.Command == SystemCommands.RestoreWindowCommand)
+                return;
             if (!(e.OriginalSource is DependencyObject source) || !IsDialogElement(source))
                 e.Handled = true;
         }
