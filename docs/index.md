@@ -8,8 +8,14 @@
         <span>NuGet 安装</span>
         <code>Install-Package WPFDevelopers</code>
       </div>
+      <div class="wd-home-install">
+        <span>新建 WPF 应用</span>
+        <code>dotnet new install WPFDevelopers</code>
+        <code>dotnet new wpfdevelopers -n MyWpfApp</code>
+      </div>
       <div class="wd-home-meta">
-        <p>支持 .NET Framework 4.0–4.8.1、.NET Core 3.0/3.1 和 .NET 5–10</p>
+        <p>构建目标最高为 .NET 10；.NET 11 项目使用兼容的 .NET 10 资产</p>
+        <p>新建项目命令需使用已包含模板的 WPFDevelopers 包版本</p>
         <p>支持浅色 / 深色主题与自定义主题色</p>
       </div>
     </div>
@@ -49,6 +55,8 @@
     <a href="https://atomgit.com/WPFDevelopersOrg/WPFDevelopers">AtomGit</a>
     <a href="https://gitee.com/WPFDevelopersOrg/WPFDevelopers">Gitee</a>
     <a href="https://www.nuget.org/packages/WPFDevelopers">NuGet</a>
+    <a href="https://github.com/WPFDevelopersOrg/WPFDevelopers.Avalonia">WPFDevelopers.Avalonia（跨平台原生客户端）</a>
+    <a href="https://github.com/wivaryn/wivaryn">wivaryn（跨平台 Web 应用）</a>
   </section>
 
   <section class="wd-home-dock" aria-labelledby="wd-home-dock-title">
