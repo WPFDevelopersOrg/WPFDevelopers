@@ -11,8 +11,9 @@
 		</BootstrapperPackage>
 	</ItemGroup>
 	<ItemGroup>
-	  <PackageReference Include="WPFDevelopers" Version="0.3.0" />
+	  <PackageReference Include="WPFDevelopers" Version="0.5.0" />
 	</ItemGroup>
+	
 	<ItemGroup>
 		<ProjectReference Include="..\WPFDevelopers.SamplesCode\WPFDevelopers.SamplesCode.csproj" />
 	</ItemGroup>
