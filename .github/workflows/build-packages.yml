@@ -186,7 +186,7 @@ jobs:
             }
           }
 
-      - name: Pack NuGet packages
+      - name: Pack WPFDevelopers NuGet package
         shell: pwsh
         run: |
           $packageVersion = '${{ inputs.package_version }}'
@@ -203,18 +203,17 @@ jobs:
             exit $LASTEXITCODE
           }
 
-          dotnet pack templates/WPFDevelopers.Templates/WPFDevelopers.Templates.csproj --configuration Release --output $packageOutput
-          if ($LASTEXITCODE -ne 0) {
-            exit $LASTEXITCODE
+          $packages = @(Get-ChildItem $packageOutput -Filter '*.nupkg')
+          if ($packages.Count -ne 1 -or $packages[0].Name -notlike 'WPFDevelopers.*.nupkg') {
+            throw "Expected exactly one WPFDevelopers package, found: $($packages.Name -join ', ')"
           }
 
-          Get-ChildItem $packageOutput -Filter '*.nupkg' | Select-Object Name,Length
+          $packages | Select-Object Name,Length
 
       - name: Verify embedded project template
         shell: pwsh
         run: |
           $package = Get-ChildItem OutPut\Packages -Filter 'WPFDevelopers.*.nupkg' |
-            Where-Object { $_.Name -notlike 'WPFDevelopers.Templates.*' } |
             Select-Object -First 1
           if ($null -eq $package) {
             throw 'The WPFDevelopers NuGet package was not created.'
