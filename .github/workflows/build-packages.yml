@@ -1,0 +1,244 @@
+name: Build and package WPFDevelopers
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'src/**'
+      - 'packaging/**'
+      - 'templates/**'
+      - '.github/workflows/build-net40.yml'
+      - '.github/workflows/build-net45x.yml'
+      - '.github/workflows/build-packages.yml'
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+    inputs:
+      package_version:
+        description: WPFDevelopers package version
+        required: false
+        default: 0.5.0
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-package:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Clean output directory
+        shell: pwsh
+        run: |
+          if (Test-Path OutPut) {
+            Remove-Item OutPut -Recurse -Force
+          }
+          New-Item -ItemType Directory -Path OutPut | Out-Null
+
+      - name: Build .NET Framework 4.0 library
+        shell: pwsh
+        run: |
+          $solutionDir = "$(Resolve-Path src)\"
+          msbuild src/WPFDevelopers.Net40/WPFDevelopers.Net40.csproj /restore /p:Configuration=Release-.NET40 /p:Platform="Any CPU" /p:SignAssembly=false /p:SolutionDir="$solutionDir" /m
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+      - name: Build remaining target frameworks
+        shell: pwsh
+        run: |
+          [xml]$targetFrameworkConfig = Get-Content src/TargetFrameworks.props
+          $frameworks = $targetFrameworkConfig.Project.PropertyGroup.TargetFrameworks.Split(';') | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
+          $solutionDir = "$(Resolve-Path src)\"
+
+          Write-Host "Frameworks to build: $($frameworks -join ', ')"
+
+          foreach ($framework in $frameworks) {
+            dotnet restore src/WPFDevelopers.Net45x/WPFDevelopers.Net45x.csproj /p:TargetFramework=$framework
+            if ($LASTEXITCODE -ne 0) {
+              exit $LASTEXITCODE
+            }
+
+            msbuild src/WPFDevelopers.Net45x/WPFDevelopers.Net45x.csproj /p:Configuration=Release /p:Platform="Any CPU" /p:TargetFramework=$framework /p:SignAssembly=false /p:SolutionDir="$solutionDir" /m
+            if ($LASTEXITCODE -ne 0) {
+              exit $LASTEXITCODE
+            }
+          }
+
+      - name: Normalize Windows target framework folders
+        shell: pwsh
+        run: |
+          Get-ChildItem OutPut -Directory |
+            Where-Object { $_.Name -match '^net\d+\.\d+-windows$' } |
+            ForEach-Object {
+              $source = $_.FullName
+              $alias = Join-Path $_.Parent.FullName ($_.Name + '7')
+
+              if (Test-Path $alias) {
+                Remove-Item $alias -Recurse -Force
+              }
+
+              Move-Item $source $alias
+              Write-Host "Renamed folder: $source -> $alias"
+            }
+
+      - name: Build package build tasks
+        shell: pwsh
+        run: |
+          $solutionDir = "$(Resolve-Path src)\"
+          msbuild src/WPFDevelopers.BuildTasks/WPFDevelopers.BuildTasks.csproj /restore /p:Configuration=Release /p:Platform="Any CPU" /p:SolutionDir="$solutionDir" /m
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+      - name: Stage package contents
+        shell: pwsh
+        run: |
+          [xml]$targetFrameworkConfig = Get-Content src/TargetFrameworks.props
+          $frameworks = @('net40') + @($targetFrameworkConfig.Project.PropertyGroup.TargetFrameworks.Split(';') | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+          $packageContent = Join-Path $PWD 'OutPut\PackageContent'
+          if (Test-Path $packageContent) {
+            Remove-Item $packageContent -Recurse -Force
+          }
+          New-Item -ItemType Directory -Force -Path $packageContent | Out-Null
+
+          foreach ($framework in $frameworks) {
+            $assetFramework = $framework
+            if ($framework -match '^net\d+\.\d+-windows$') {
+              $assetFramework = $framework + '7'
+            }
+
+            $source = Join-Path (Join-Path $PWD 'OutPut') $assetFramework
+            $destination = Join-Path $packageContent (Join-Path 'lib' $assetFramework)
+            foreach ($relativePath in @('WPFDevelopers.dll', 'en-US\WPFDevelopers.resources.dll', 'ko-KR\WPFDevelopers.resources.dll')) {
+              $file = Join-Path $source $relativePath
+              if (-not (Test-Path $file)) {
+                throw "Missing library output for $framework`: $file"
+              }
+
+              $stagedFile = Join-Path $destination $relativePath
+              New-Item -ItemType Directory -Force -Path (Split-Path $stagedFile) | Out-Null
+              Copy-Item -Path $file -Destination $stagedFile -Force
+            }
+          }
+
+          $copyMap = @{
+            'OutPut\WPFDevelopers.BuildTasks\net40\WPFDevelopers.BuildTasks.dll' = 'tasks\net40\WPFDevelopers.BuildTasks.dll'
+            'OutPut\WPFDevelopers.BuildTasks\netstandard2.0\WPFDevelopers.BuildTasks.dll' = 'tasks\netstandard2.0\WPFDevelopers.BuildTasks.dll'
+            'src\WPFDevelopers.BuildTasks\build\WPFDevelopers.targets' = 'build\WPFDevelopers.targets'
+            'src\WPFDevelopers.BuildTasks\tools\install.ps1' = 'tools\install.ps1'
+            'packaging\WPFDevelopers\Logo.png' = 'Logo.png'
+            'packaging\WPFDevelopers\README.md' = 'README.md'
+          }
+          foreach ($source in $copyMap.Keys) {
+            if (-not (Test-Path $source)) {
+              throw "Missing package input: $source"
+            }
+
+            $destination = Join-Path $packageContent $copyMap[$source]
+            New-Item -ItemType Directory -Force -Path (Split-Path $destination) | Out-Null
+            Copy-Item -Path $source -Destination $destination -Force
+          }
+
+          $templateSource = Join-Path $PWD 'templates\WPFDevelopers.Templates\content\WpfDevelopersWindow'
+          $templateConfig = Join-Path $templateSource '.template.config\template.json'
+          if (-not (Test-Path $templateConfig)) {
+            throw "Missing project template configuration: $templateConfig"
+          }
+
+          $templateFiles = Get-ChildItem -LiteralPath $templateSource -File -Recurse -Force |
+            Where-Object { $_.FullName -notmatch '[\\/](bin|obj)[\\/]' }
+          foreach ($file in $templateFiles) {
+            $relativePath = $file.FullName.Substring($templateSource.Length).TrimStart('\')
+            $destination = Join-Path $packageContent (Join-Path 'templates\wpfdevelopers\WpfDevelopersWindow' $relativePath)
+            New-Item -ItemType Directory -Force -Path (Split-Path $destination) | Out-Null
+            Copy-Item -LiteralPath $file.FullName -Destination $destination -Force
+          }
+
+          $requiredFiles = @(
+            'Logo.png',
+            'README.md',
+            'build\WPFDevelopers.targets',
+            'tasks\net40\WPFDevelopers.BuildTasks.dll',
+            'tasks\netstandard2.0\WPFDevelopers.BuildTasks.dll',
+            'tools\install.ps1',
+            'templates\wpfdevelopers\WpfDevelopersWindow\.template.config\template.json',
+            'templates\wpfdevelopers\WpfDevelopersWindow\WpfDevelopersWindow.csproj',
+            'templates\wpfdevelopers\WpfDevelopersWindow\MainWindow.xaml'
+          )
+          foreach ($file in $requiredFiles) {
+            if (-not (Test-Path (Join-Path $packageContent $file))) {
+              throw "Staged package file is missing: $file"
+            }
+          }
+
+      - name: Pack NuGet packages
+        shell: pwsh
+        run: |
+          $packageVersion = '${{ inputs.package_version }}'
+          if ([string]::IsNullOrWhiteSpace($packageVersion)) {
+            $packageVersion = '0.5.0'
+          }
+
+          $packageOutput = Join-Path $PWD 'OutPut\Packages'
+          New-Item -ItemType Directory -Force -Path $packageOutput | Out-Null
+
+          $packageContent = Join-Path $PWD 'OutPut\PackageContent'
+          dotnet pack packaging/WPFDevelopers.Package.csproj --configuration Release --output $packageOutput "-p:PackageVersion=$packageVersion" "-p:PackageContentRoot=$packageContent"
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+          dotnet pack templates/WPFDevelopers.Templates/WPFDevelopers.Templates.csproj --configuration Release --output $packageOutput
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+          Get-ChildItem $packageOutput -Filter '*.nupkg' | Select-Object Name,Length
+
+      - name: Verify embedded project template
+        shell: pwsh
+        run: |
+          $package = Get-ChildItem OutPut\Packages -Filter 'WPFDevelopers.*.nupkg' |
+            Where-Object { $_.Name -notlike 'WPFDevelopers.Templates.*' } |
+            Select-Object -First 1
+          if ($null -eq $package) {
+            throw 'The WPFDevelopers NuGet package was not created.'
+          }
+
+          $env:DOTNET_CLI_HOME = Join-Path $env:RUNNER_TEMP 'wpfdevelopers-template-cli-home'
+          dotnet new install $package.FullName
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+          $generatedProject = Join-Path $env:RUNNER_TEMP 'wpfdevelopers-template-smoke-test'
+          dotnet new wpfdevelopers -n WPFDevelopersTemplateSmokeTest -o $generatedProject --no-update-check
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+          if (-not (Test-Path (Join-Path $generatedProject 'WPFDevelopersTemplateSmokeTest.csproj'))) {
+            throw 'The embedded dotnet template did not generate the expected project.'
+          }
+
+      - name: Upload NuGet packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: wpfdevelopers-nuget-packages
+          path: OutPut/Packages/*.nupkg
+          if-no-files-found: error

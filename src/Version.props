@@ -1,0 +1,8 @@
+<Project>
+	<PropertyGroup>
+		<Version>0.6.0</Version>
+		<AssemblyVersion>$(Version).0</AssemblyVersion>
+		<FileVersion>$(Version).0</FileVersion>
+		<PackageVersion Condition="'$(PackageVersion)' == ''">$(Version)</PackageVersion>
+	</PropertyGroup>
+</Project>

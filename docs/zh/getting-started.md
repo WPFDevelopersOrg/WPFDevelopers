@@ -4,13 +4,15 @@
 
 ## 支持的 .NET 版本
 
-WPFDevelopers 覆盖从 .NET Framework 4.0 到 .NET 10 的完整版本线：
+WPFDevelopers 的构建目标覆盖从 .NET Framework 4.0 到 .NET 10；.NET 11 WPF 项目可使用 .NET 10 资产：
 
 | 框架系列 | 具体版本 |
 |----------|----------|
-| .NET Framework | net40, net45, net451, net452, net46, net461, net462, net47, net471, net472, net48, net481 |
-| .NET Core | netcoreapp3.0, netcoreapp3.1 |
-| .NET 5+ | net5.0-windows, net6.0-windows, net7.0-windows, net8.0-windows, net9.0-windows, net10.0-windows |
+| .NET Framework | net40, net45, net451, net472, net48, net481 |
+| .NET Core | netcoreapp3.0 |
+| .NET 5+ | net5.0-windows, net8.0-windows, net10.0-windows |
+
+包中没有单独的 `net11.0-windows` 资产；NuGet 会为 .NET 11 项目选择兼容的 `net10.0-windows` 资产。
 
 ## 环境要求
 
@@ -43,6 +45,18 @@ Install-Package WPFDevelopers
 或在 Visual Studio 中：右键项目 → **管理 NuGet 程序包** → 搜索 `WPFDevelopers` → 安装。
 
 如需直接下载已发布版本，可从以下任一 Release 页面获取：[GitHub Releases](https://github.com/WPFDevelopersOrg/WPFDevelopers/releases) · [AtomGit Releases](https://atomgit.com/WPFDevelopersOrg/WPFDevelopers/releases) · [Gitee Releases](https://gitee.com/WPFDevelopersOrg/WPFDevelopers/releases)。
+
+### 使用模板创建新的 WPF 应用
+
+`WPFDevelopers` NuGet 包还包含 .NET 项目模板。发布包含模板的包版本后，先安装模板，再创建应用：
+
+```powershell
+dotnet new install WPFDevelopers
+dotnet new wpfdevelopers -n MyWpfApp
+```
+
+默认安装最新稳定版。安装指定预览版模板时，请在包 ID 后指定完整 NuGet 版本号，例如 `WPFDevelopers@<version>`。
+模板默认创建 .NET 10 项目；如需 .NET 11，请添加 `--framework net11.0-windows`。
 
 ---
 

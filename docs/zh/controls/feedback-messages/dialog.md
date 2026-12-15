@@ -54,6 +54,7 @@ if (await dialog.ShowAsync() == WPFDevelopers.Controls.DialogResult.Confirmed)
 | `Close(reason)` | `Cancel` | 请求关闭，仍会触发 `Closing` 校验 |
 
 - 在 UI 线程调用；同一父窗口只支持一个弹窗，打开期间不要更换 `Content`。
+- 弹窗打开时，父窗口内容区不可操作，标题栏的最小化、最大化/还原和关闭按钮仍可使用；`Toast.Push` 提示显示在弹窗遮罩上方。
 - 取消不会回滚已更新的 ViewModel；需要撤销编辑时，请使用数据副本。
 - 自定义窗口模板需包含 `AdornerDecorator`。需要可拖动的独立窗口时，使用自定义 `Window` 配合 `MaskShowDialog()`。
 

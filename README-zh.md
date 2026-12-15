@@ -23,7 +23,7 @@
 
 ## 项目简介
 
-WPFDevelopers 为 WPF 项目提供常用控件、统一主题和丰富的交互示例。项目覆盖 .NET Framework 4.0 至 .NET 10；各目标框架与环境要求请查看[快速开始文档](docs/zh/getting-started.md)。
+WPFDevelopers 为 WPF 项目提供常用控件、统一主题和丰富的交互示例。项目构建目标最高为 .NET 10；.NET 11 WPF 项目可使用 .NET 10 资产。各目标框架与环境要求请查看[快速开始文档](docs/zh/getting-started.md)。
 
 | 主题与样式 | 常用控件 | 示例与扩展 |
 | --- | --- | --- |
@@ -43,6 +43,16 @@ Install-Package WPFDevelopers
 Install-Package WPFDevelopers -Pre
 ```
 
+发布包含模板的 NuGet 包版本后，可使用包内模板创建新的 WPF 应用：
+
+```powershell
+dotnet new install WPFDevelopers
+dotnet new wpfdevelopers -n MyWpfApp
+```
+
+默认安装最新稳定版模板。安装指定预览版时，请在包 ID 后指定完整版本号，例如 `WPFDevelopers@<version>`。
+模板默认创建 .NET 10 项目；如需 .NET 11，请添加 `--framework net11.0-windows`。
+
 随后按[快速开始文档](docs/zh/getting-started.md)配置 `App.xaml`，并查看主题选项、控件用法和环境说明。
 
 ## 文档与资源
@@ -52,6 +62,8 @@ Install-Package WPFDevelopers -Pre
 - [MapView 地图控件指南](docs/zh/mapview.md)
 - [示例项目源码](src/WPFDevelopers.Samples.Shared/ExampleViews/)
 - [GitHub 仓库](https://github.com/WPFDevelopersOrg/WPFDevelopers) · [AtomGit](https://atomgit.com/WPFDevelopersOrg/WPFDevelopers) · [Gitee](https://gitee.com/WPFDevelopersOrg/WPFDevelopers)
+- [WPFDevelopers.Avalonia](https://github.com/WPFDevelopersOrg/WPFDevelopers.Avalonia) — 跨平台原生客户端
+- [wivaryn](https://github.com/wivaryn/wivaryn) — 跨平台 Web 应用
 
 本地预览文档站时，请在仓库根目录运行：
 
@@ -116,23 +128,14 @@ python -m mkdocs serve
 | net40  | ✅ |
 | net45  | ✅ |
 | net451  | ✅ |
-| net452  | ✅ |
-| net46  | ✅ |
-| net461  | ✅ |
-| net462  | ✅ |
-| net47  | ✅ |
-| net471  | ✅ |
 | net472  | ✅ |
 | net48  | ✅ |
 | net481  | ✅ |
 | netcoreapp3.0  | ✅ |
-| netcoreapp3.1  | ✅ |
 | net5.0-windows  | ✅ |
-| net6.0-windows  | ✅ |
-| net7.0-windows  | ✅ |
 | net8.0-windows  | ✅ |
-| net9.0-windows  | ✅ |
 | net10.0-windows  | ✅ |
+| net11.0-windows  | 使用 net10.0-windows 资产 |
 
 ### 欢迎关注微信公众号
 
