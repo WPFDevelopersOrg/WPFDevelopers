@@ -1,0 +1,15 @@
+<wd:Window x:Class="WpfDevelopersWindow.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wd="https://github.com/WPFDevelopersOrg/WPFDevelopers"
+        Title="WPFDevelopers Window"
+        Width="800"
+        Height="450"
+        ShowTheme="True">
+    <Grid>
+        <TextBlock HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   FontSize="24"
+                   Text="WPFDevelopers is ready." />
+    </Grid>
+</wd:Window>
