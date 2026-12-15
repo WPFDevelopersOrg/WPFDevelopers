@@ -48,14 +48,14 @@ Install-Package WPFDevelopers
 
 ### 使用模板创建新的 WPF 应用
 
-`WPFDevelopers` NuGet 包还包含 .NET 项目模板。发布包含模板的包版本后，先安装模板，再创建应用：
+`WPFDevelopers` NuGet 包还包含 .NET 项目模板。使用以下命令从 NuGet 安装或更新到最新包（包括预览版），然后创建应用：
 
 ```powershell
-dotnet new install WPFDevelopers
+dotnet new install WPFDevelopers --prerelease
 dotnet new wpfdevelopers -n MyWpfApp
 ```
 
-默认安装最新稳定版。安装指定预览版模板时，请在包 ID 后指定完整 NuGet 版本号，例如 `WPFDevelopers@<version>`。
+`--prerelease` 选项需要 .NET 11 SDK。再次运行安装命令即可将已安装的模板更新到最新包。
 模板默认创建 .NET 10 项目；如需 .NET 11，请添加 `--framework net11.0-windows`。
 
 ---
