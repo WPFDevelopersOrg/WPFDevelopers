@@ -54,6 +54,7 @@ Implement `Validate()` and `Save()` in your application. Validate input in `Clos
 | `Close(reason)` | `Cancel` | Requests closure, still running `Closing` validation |
 
 - Call on the UI thread. Only one dialog per owner is supported; do not change `Content` while open.
+- While open, the owner's content is disabled, but its title-bar minimize, maximize/restore, and close buttons remain available. `Toast.Push` notifications appear above the dialog mask.
 - Cancel does not roll back ViewModel changes. Use a working copy if edits must be discarded.
 - Custom window templates need an `AdornerDecorator`. For a draggable independent window, use a custom `Window` with `MaskShowDialog()`.
 

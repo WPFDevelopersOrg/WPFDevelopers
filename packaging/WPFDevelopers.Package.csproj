@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+  <Import Project="..\src\TargetFrameworks.props" />
+  <Import Project="..\src\Version.props" />
+  <PropertyGroup>
+    <TargetFrameworks>net40;$(TargetFrameworks)</TargetFrameworks>
+    <PackageId>WPFDevelopers</PackageId>
+    <Authors>WPFDevelopersOrg</Authors>
+    <Description>This is a UI library for WPF developers based on WPF custom advanced controls.</Description>
+    <PackageTags>WPF UI XAML CustomControls BasicStyle</PackageTags>
+    <PackageProjectUrl>https://github.com/WPFDevelopersOrg/WPFDevelopers</PackageProjectUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageIcon>Logo.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Copyright>Copyright © WPFDevelopersOrg 2026</Copyright>
+    <UseWPF>true</UseWPF>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+  </PropertyGroup>
+  <PropertyGroup>
+    <PackageContentRoot Condition="'$(PackageContentRoot)' == ''">$(MSBuildThisFileDirectory)..\OutPut\PackageContent</PackageContentRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="$(PackageContentRoot)\**\*"
+             Pack="true"
+             PackagePath="%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net40'">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net40" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

@@ -19,3 +19,5 @@
 /src/packages
 *.dll
 *.pdb
+bin/
+obj/

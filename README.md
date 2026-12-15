@@ -24,7 +24,7 @@
 
 ## About
 
-WPFDevelopers provides reusable controls, application-wide themes, and interactive samples for WPF projects. It supports target frameworks from .NET Framework 4.0 through .NET 10. See the [quick start guide](docs/en/getting-started.md) for framework and environment details.
+WPFDevelopers provides reusable controls, application-wide themes, and interactive samples for WPF projects. It builds assets through .NET 10; .NET 11 WPF applications can consume the .NET 10 asset. See the [quick start guide](docs/en/getting-started.md) for framework and environment details.
 
 | Themes | Controls | Samples |
 | --- | --- | --- |
@@ -44,6 +44,17 @@ To try the latest features, install the preview package:
 Install-Package WPFDevelopers -Pre
 ```
 
+After a package version containing the template is published, create a new WPF application with:
+
+```powershell
+dotnet new install WPFDevelopers
+dotnet new wpfdevelopers -n MyWpfApp
+```
+
+The install command selects the latest stable package. To install a specific preview template, specify its full NuGet version with `WPFDevelopers@<version>`.
+
+The template targets .NET 10 by default. To create a .NET 11 app, pass `--framework net11.0-windows`.
+
 Then follow the [quick start guide](docs/en/getting-started.md) to configure `App.xaml` and use the controls.
 
 ## Documentation and resources
@@ -53,6 +64,8 @@ Then follow the [quick start guide](docs/en/getting-started.md) to configure `Ap
 - [MapView guide](docs/en/mapview.md)
 - [Sample project source](src/WPFDevelopers.Samples.Shared/ExampleViews/)
 - [GitHub](https://github.com/WPFDevelopersOrg/WPFDevelopers) · [AtomGit](https://atomgit.com/WPFDevelopersOrg/WPFDevelopers) · [Gitee](https://gitee.com/WPFDevelopersOrg/WPFDevelopers)
+- [WPFDevelopers.Avalonia](https://github.com/WPFDevelopersOrg/WPFDevelopers.Avalonia) — cross-platform native client
+- [wivaryn](https://github.com/wivaryn/wivaryn) — cross-platform web app
 - [中文 README](README-zh.md)
 
 To preview the documentation locally, run from the repository root:
@@ -116,23 +129,14 @@ The sample navigation marks sample-only implementations and composed effects wit
 | net40  | ✅ |
 | net45  | ✅ |
 | net451  | ✅ |
-| net452  | ✅ |
-| net46  | ✅ |
-| net461  | ✅ |
-| net462  | ✅ |
-| net47  | ✅ |
-| net471  | ✅ |
 | net472  | ✅ |
 | net48  | ✅ |
 | net481  | ✅ |
 | netcoreapp3.0  | ✅ |
-| netcoreapp3.1  | ✅ |
 | net5.0-windows  | ✅ |
-| net6.0-windows  | ✅ |
-| net7.0-windows  | ✅ |
 | net8.0-windows  | ✅ |
-| net9.0-windows  | ✅ |
 | net10.0-windows  | ✅ |
+| net11.0-windows  | Compatible with net10.0-windows asset |
 
 ### Donate
 If you think our open source software is helpful to you, please scan the QR code below and give us a cup of coffee.

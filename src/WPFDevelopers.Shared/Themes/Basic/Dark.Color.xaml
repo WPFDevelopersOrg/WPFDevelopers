@@ -57,6 +57,12 @@
         po:Freeze="True"
         Color="{StaticResource WD.BaseMoveColor}" />
 
+    <Color x:Key="WD.BaseSelectedMoveColor" po:Freeze="True">#2D2D2D</Color>
+    <SolidColorBrush
+        x:Key="WD.BaseSelectedMoveBrush"
+        po:Freeze="True"
+        Color="{StaticResource WD.BaseSelectedMoveColor}" />
+
     <Color x:Key="WD.LighterColor" po:Freeze="True">#202020</Color>
     <SolidColorBrush
         x:Key="WD.LighterBrush"
