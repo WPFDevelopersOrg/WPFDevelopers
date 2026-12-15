@@ -14,13 +14,6 @@ on:
   pull_request:
     branches:
       - master
-    paths:
-      - 'src/**'
-      - 'packaging/**'
-      - 'templates/**'
-      - '.github/workflows/build-net40.yml'
-      - '.github/workflows/build-net45x.yml'
-      - '.github/workflows/build-packages.yml'
   workflow_dispatch:
     inputs:
       package_version:
