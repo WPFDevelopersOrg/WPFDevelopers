@@ -10,12 +10,12 @@
       </div>
       <div class="wd-home-install">
         <span>新建 WPF 应用</span>
-        <code>dotnet new install WPFDevelopers</code>
+        <code>dotnet new install WPFDevelopers --prerelease</code>
         <code>dotnet new wpfdevelopers -n MyWpfApp</code>
       </div>
       <div class="wd-home-meta">
         <p>构建目标最高为 .NET 10；.NET 11 项目使用兼容的 .NET 10 资产</p>
-        <p>新建项目命令需使用已包含模板的 WPFDevelopers 包版本</p>
+        <p>使用 .NET 11 SDK，可安装或更新到 NuGet 上最新版本（含预览版）</p>
         <p>支持浅色 / 深色主题与自定义主题色</p>
       </div>
     </div>
