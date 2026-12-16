@@ -50,13 +50,18 @@
   </section>
 
   <section class="wd-home-resources" aria-label="项目资源">
-    <span>项目资源</span>
-    <a href="https://github.com/WPFDevelopersOrg/WPFDevelopers">GitHub</a>
-    <a href="https://atomgit.com/WPFDevelopersOrg/WPFDevelopers">AtomGit</a>
-    <a href="https://gitee.com/WPFDevelopersOrg/WPFDevelopers">Gitee</a>
-    <a href="https://www.nuget.org/packages/WPFDevelopers">NuGet</a>
-    <a href="https://github.com/WPFDevelopersOrg/WPFDevelopers.Avalonia">WPFDevelopers.Avalonia（跨平台原生客户端）</a>
-    <a href="https://github.com/wivaryn-apps/wivaryn">wivaryn（跨平台 Web 应用）</a>
+    <div class="wd-home-resources__row">
+      <span>项目资源</span>
+      <a href="https://github.com/WPFDevelopersOrg/WPFDevelopers">GitHub</a>
+      <a href="https://atomgit.com/WPFDevelopersOrg/WPFDevelopers">AtomGit</a>
+      <a href="https://gitee.com/WPFDevelopersOrg/WPFDevelopers">Gitee</a>
+      <a href="https://www.nuget.org/packages/WPFDevelopers">NuGet</a>
+    </div>
+    <div class="wd-home-resources__row">
+      <span>相关项目</span>
+      <a href="https://github.com/WPFDevelopersOrg/WPFDevelopers.Avalonia">WPFDevelopers.Avalonia（跨平台原生客户端）</a>
+      <a href="https://github.com/wivaryn-apps/wivaryn">wivaryn（跨平台 Web 应用）</a>
+    </div>
   </section>
 
   <section class="wd-home-dock" aria-labelledby="wd-home-dock-title">
