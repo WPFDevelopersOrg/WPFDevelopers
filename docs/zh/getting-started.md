@@ -4,20 +4,14 @@
 
 ## 支持的 .NET 版本
 
-WPFDevelopers 的构建目标覆盖从 .NET Framework 4.0 到 .NET 10；.NET 11 WPF 项目可使用 .NET 10 资产：
-
-| 框架系列 | 具体版本 |
-|----------|----------|
-| .NET Framework | net40, net45, net451, net472, net48, net481 |
-| .NET Core | netcoreapp3.0 |
-| .NET 5+ | net5.0-windows, net8.0-windows, net10.0-windows |
+WPFDevelopers 支持 .NET Framework 4.0+、.NET Core 3.0+ 和 .NET 5+。NuGet 会根据项目目标框架选择兼容的资产。
 
 包中没有单独的 `net11.0-windows` 资产；NuGet 会为 .NET 11 项目选择兼容的 `net10.0-windows` 资产。
 
 ## 环境要求
 
 - Visual Studio 2026
-- .NET Framework 4.0 或更高 / .NET Core 3.0 或更高
+- .NET Framework 4.0+ / .NET Core 3.0+ / .NET 5+
 
 ## MapView 专题文档
 

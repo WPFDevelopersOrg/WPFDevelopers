@@ -46,11 +46,11 @@ Install-Package WPFDevelopers -Pre
 发布包含模板的 NuGet 包版本后，可使用包内模板创建新的 WPF 应用：
 
 ```powershell
-dotnet new install WPFDevelopers
+dotnet new install WPFDevelopers --prerelease
 dotnet new wpfdevelopers -n MyWpfApp
 ```
 
-默认安装最新稳定版模板。安装指定预览版时，请在包 ID 后指定完整版本号，例如 `WPFDevelopers@<version>`。
+该命令会从 NuGet 安装或更新到最新版本（包括预览版）。`--prerelease` 需要 .NET 11 SDK；再次运行此命令即可更新模板。
 模板默认创建 .NET 10 项目；如需 .NET 11，请添加 `--framework net11.0-windows`。
 
 随后按[快速开始文档](docs/zh/getting-started.md)配置 `App.xaml`，并查看主题选项、控件用法和环境说明。
@@ -63,7 +63,7 @@ dotnet new wpfdevelopers -n MyWpfApp
 - [示例项目源码](src/WPFDevelopers.Samples.Shared/ExampleViews/)
 - [GitHub 仓库](https://github.com/WPFDevelopersOrg/WPFDevelopers) · [AtomGit](https://atomgit.com/WPFDevelopersOrg/WPFDevelopers) · [Gitee](https://gitee.com/WPFDevelopersOrg/WPFDevelopers)
 - [WPFDevelopers.Avalonia](https://github.com/WPFDevelopersOrg/WPFDevelopers.Avalonia) — 跨平台原生客户端
-- [wivaryn](https://github.com/wivaryn/wivaryn) — 跨平台 Web 应用
+- [wivaryn](https://github.com/wivaryn-apps/wivaryn) — 跨平台 Web 应用
 
 本地预览文档站时，请在仓库根目录运行：
 
