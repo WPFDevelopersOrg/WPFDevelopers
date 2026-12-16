@@ -56,7 +56,7 @@
     <a href="https://gitee.com/WPFDevelopersOrg/WPFDevelopers">Gitee</a>
     <a href="https://www.nuget.org/packages/WPFDevelopers">NuGet</a>
     <a href="https://github.com/WPFDevelopersOrg/WPFDevelopers.Avalonia">WPFDevelopers.Avalonia（跨平台原生客户端）</a>
-    <a href="https://github.com/wivaryn/wivaryn">wivaryn（跨平台 Web 应用）</a>
+    <a href="https://github.com/wivaryn-apps/wivaryn">wivaryn（跨平台 Web 应用）</a>
   </section>
 
   <section class="wd-home-dock" aria-labelledby="wd-home-dock-title">
