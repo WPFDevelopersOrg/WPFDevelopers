@@ -661,13 +661,18 @@ body {
 }
 
 .wd-home-resources {
-  align-items: center;
   border-top: 1px solid #f0f0f0;
   color: #8c8c8c;
+  display: grid;
+  gap: 1rem;
+  padding-top: 1rem;
+}
+
+.wd-home-resources__row {
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: 1rem 1.5rem;
-  padding-top: 1rem;
 }
 
 .wd-home-resources a {
@@ -678,7 +683,7 @@ body {
   color: #1677ff;
 }
 
-.wd-home-resources > span {
+.wd-home-resources__row > span {
   color: #262626;
   font-weight: 600;
 }
@@ -1094,7 +1099,7 @@ body {
   border-color: #303b4b;
 }
 
-[data-md-color-scheme="slate"] .wd-home-resources > span {
+[data-md-color-scheme="slate"] .wd-home-resources__row > span {
   color: #f5f5f5;
 }
 
