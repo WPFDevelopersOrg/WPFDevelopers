@@ -15,12 +15,6 @@ on:
     branches:
       - master
   workflow_dispatch:
-    inputs:
-      package_version:
-        description: WPFDevelopers package version
-        required: false
-        default: 0.5.0
-        type: string
 
 permissions:
   contents: read
@@ -189,16 +183,11 @@ jobs:
       - name: Pack WPFDevelopers NuGet package
         shell: pwsh
         run: |
-          $packageVersion = '${{ inputs.package_version }}'
-          if ([string]::IsNullOrWhiteSpace($packageVersion)) {
-            $packageVersion = '0.5.0'
-          }
-
           $packageOutput = Join-Path $PWD 'OutPut\Packages'
           New-Item -ItemType Directory -Force -Path $packageOutput | Out-Null
 
           $packageContent = Join-Path $PWD 'OutPut\PackageContent'
-          dotnet pack packaging/WPFDevelopers.Package.csproj --configuration Release --output $packageOutput "-p:PackageVersion=$packageVersion" "-p:PackageContentRoot=$packageContent"
+          dotnet pack packaging/WPFDevelopers.Package.csproj --configuration Release --output $packageOutput "-p:PackageContentRoot=$packageContent"
           if ($LASTEXITCODE -ne 0) {
             exit $LASTEXITCODE
           }
