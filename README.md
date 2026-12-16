@@ -47,11 +47,11 @@ Install-Package WPFDevelopers -Pre
 After a package version containing the template is published, create a new WPF application with:
 
 ```powershell
-dotnet new install WPFDevelopers
+dotnet new install WPFDevelopers --prerelease
 dotnet new wpfdevelopers -n MyWpfApp
 ```
 
-The install command selects the latest stable package. To install a specific preview template, specify its full NuGet version with `WPFDevelopers@<version>`.
+This installs or updates the template to the latest NuGet package, including prereleases. The `--prerelease` option requires the .NET 11 SDK; run the command again whenever you want to update the template.
 
 The template targets .NET 10 by default. To create a .NET 11 app, pass `--framework net11.0-windows`.
 
@@ -65,7 +65,7 @@ Then follow the [quick start guide](docs/en/getting-started.md) to configure `Ap
 - [Sample project source](src/WPFDevelopers.Samples.Shared/ExampleViews/)
 - [GitHub](https://github.com/WPFDevelopersOrg/WPFDevelopers) · [AtomGit](https://atomgit.com/WPFDevelopersOrg/WPFDevelopers) · [Gitee](https://gitee.com/WPFDevelopersOrg/WPFDevelopers)
 - [WPFDevelopers.Avalonia](https://github.com/WPFDevelopersOrg/WPFDevelopers.Avalonia) — cross-platform native client
-- [wivaryn](https://github.com/wivaryn/wivaryn) — cross-platform web app
+- [wivaryn](https://github.com/wivaryn-apps/wivaryn) — cross-platform web app
 - [中文 README](README-zh.md)
 
 To preview the documentation locally, run from the repository root:

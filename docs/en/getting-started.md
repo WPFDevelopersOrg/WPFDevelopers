@@ -4,20 +4,14 @@
 
 ## Supported .NET Versions
 
-WPFDevelopers builds assets from .NET Framework 4.0 through .NET 10. .NET 11 WPF applications can consume the .NET 10 asset:
-
-| Framework Family | Specific Versions |
-|-----------------|-------------------|
-| .NET Framework | net40, net45, net451, net472, net48, net481 |
-| .NET Core | netcoreapp3.0 |
-| .NET 5+ | net5.0-windows, net8.0-windows, net10.0-windows |
+WPFDevelopers supports .NET Framework 4.0+, .NET Core 3.0+, and .NET 5+. NuGet selects a compatible asset based on the project's target framework.
 
 There is no dedicated `net11.0-windows` asset; NuGet selects the compatible `net10.0-windows` asset for .NET 11 projects.
 
 ## Requirements
 
 - Visual Studio 2026
-- .NET Framework 4.0 or later / .NET Core 3.0 or later
+- .NET Framework 4.0+ / .NET Core 3.0+ / .NET 5+
 
 ## MapView Guide
 
@@ -48,14 +42,14 @@ To download a published release directly, use any of these release pages: [GitHu
 
 ### Create a New WPF Application
 
-The `WPFDevelopers` package also includes a .NET project template. After installing a package version that contains the template, install it once and create an application:
+The `WPFDevelopers` package also includes a .NET project template. Install or update it from NuGet, including prereleases, then create an application:
 
 ```powershell
-dotnet new install WPFDevelopers
+dotnet new install WPFDevelopers --prerelease
 dotnet new wpfdevelopers -n MyWpfApp
 ```
 
-The install command selects the latest stable package. To install a specific preview template, specify its full NuGet version using `WPFDevelopers@<version>`.
+The `--prerelease` option requires the .NET 11 SDK. Run the install command again to update an existing template installation to the latest package.
 The template targets .NET 10 by default; pass `--framework net11.0-windows` to create a .NET 11 app.
 
 ---

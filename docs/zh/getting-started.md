@@ -4,20 +4,14 @@
 
 ## 支持的 .NET 版本
 
-WPFDevelopers 的构建目标覆盖从 .NET Framework 4.0 到 .NET 10；.NET 11 WPF 项目可使用 .NET 10 资产：
-
-| 框架系列 | 具体版本 |
-|----------|----------|
-| .NET Framework | net40, net45, net451, net472, net48, net481 |
-| .NET Core | netcoreapp3.0 |
-| .NET 5+ | net5.0-windows, net8.0-windows, net10.0-windows |
+WPFDevelopers 支持 .NET Framework 4.0+、.NET Core 3.0+ 和 .NET 5+。NuGet 会根据项目目标框架选择兼容的资产。
 
 包中没有单独的 `net11.0-windows` 资产；NuGet 会为 .NET 11 项目选择兼容的 `net10.0-windows` 资产。
 
 ## 环境要求
 
 - Visual Studio 2026
-- .NET Framework 4.0 或更高 / .NET Core 3.0 或更高
+- .NET Framework 4.0+ / .NET Core 3.0+ / .NET 5+
 
 ## MapView 专题文档
 
@@ -48,14 +42,14 @@ Install-Package WPFDevelopers
 
 ### 使用模板创建新的 WPF 应用
 
-`WPFDevelopers` NuGet 包还包含 .NET 项目模板。发布包含模板的包版本后，先安装模板，再创建应用：
+`WPFDevelopers` NuGet 包还包含 .NET 项目模板。使用以下命令从 NuGet 安装或更新到最新包（包括预览版），然后创建应用：
 
 ```powershell
-dotnet new install WPFDevelopers
+dotnet new install WPFDevelopers --prerelease
 dotnet new wpfdevelopers -n MyWpfApp
 ```
 
-默认安装最新稳定版。安装指定预览版模板时，请在包 ID 后指定完整 NuGet 版本号，例如 `WPFDevelopers@<version>`。
+`--prerelease` 选项需要 .NET 11 SDK。再次运行安装命令即可将已安装的模板更新到最新包。
 模板默认创建 .NET 10 项目；如需 .NET 11，请添加 `--framework net11.0-windows`。
 
 ---
